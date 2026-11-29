@@ -1,0 +1,13 @@
+{
+  "layout_cases": 40,
+  "layout_result": "PASS actual Chromium rendering of inlined UI",
+  "game_autoplay": "PASS 3 stages, 3 lives, 5 coins; deterministic VM simulation",
+  "cache_unit": "PASS mocked Cache API, no real service worker install",
+  "audio_unit": "PASS mocked media, no MP3 included",
+  "loader": "PASS mocked HTTP responses including 404 failure",
+  "real_localhost": "BLOCKED_BY_ADMINISTRATOR",
+  "physical_ps4": "NOT TESTED",
+  "publication": "NOT PERFORMED",
+  "svg_assets_identical": true,
+  "local_links": "PASS"
+}

@@ -1,0 +1,16 @@
+[
+  {
+    "mockFailure": false,
+    "start": "6%",
+    "end": "100%",
+    "retry": false,
+    "continueVisible": true
+  },
+  {
+    "mockFailure": true,
+    "start": "0%",
+    "end": "17%",
+    "retry": true,
+    "continueVisible": false
+  }
+]

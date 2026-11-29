@@ -1,0 +1,562 @@
+[
+  {
+    "width": 1920,
+    "height": 1080,
+    "logoTop": 62,
+    "panelGap": 20,
+    "footerGap": 32.375,
+    "progress": null,
+    "page": "about.html",
+    "viewport": [
+      1920,
+      1080
+    ],
+    "errors": []
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "logoTop": 62,
+    "panelGap": 20,
+    "footerGap": 116.765625,
+    "progress": null,
+    "page": "error.html",
+    "viewport": [
+      1920,
+      1080
+    ],
+    "errors": []
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "logoTop": 62,
+    "panelGap": 20,
+    "footerGap": 129.15625,
+    "progress": null,
+    "page": "game.html",
+    "viewport": [
+      1920,
+      1080
+    ],
+    "errors": []
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "logoTop": 62,
+    "panelGap": 20,
+    "footerGap": 67,
+    "progress": null,
+    "page": "help.html",
+    "viewport": [
+      1920,
+      1080
+    ],
+    "errors": []
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "logoTop": 62,
+    "panelGap": 20,
+    "footerGap": 12.96875,
+    "progress": null,
+    "page": "index.html",
+    "viewport": [
+      1920,
+      1080
+    ],
+    "errors": []
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "logoTop": 62,
+    "panelGap": 20,
+    "footerGap": 73.96875,
+    "progress": "100%",
+    "page": "loading.html",
+    "viewport": [
+      1920,
+      1080
+    ],
+    "errors": []
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "logoTop": 62,
+    "panelGap": 20,
+    "footerGap": 56.171875,
+    "progress": null,
+    "page": "offline.html",
+    "viewport": [
+      1920,
+      1080
+    ],
+    "errors": []
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "logoTop": 62,
+    "panelGap": 20,
+    "footerGap": 35.96875,
+    "progress": null,
+    "page": "settings.html",
+    "viewport": [
+      1920,
+      1080
+    ],
+    "errors": []
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "logoTop": 62,
+    "panelGap": 20,
+    "footerGap": 116.765625,
+    "progress": null,
+    "page": "source-menu.html",
+    "viewport": [
+      1920,
+      1080
+    ],
+    "errors": []
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "logoTop": 62,
+    "panelGap": 20,
+    "footerGap": 55.765625,
+    "progress": null,
+    "page": "status.html",
+    "viewport": [
+      1920,
+      1080
+    ],
+    "errors": []
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "logoTop": 44,
+    "panelGap": 16,
+    "footerGap": 19.234375,
+    "progress": null,
+    "page": "about.html",
+    "viewport": [
+      1280,
+      720
+    ],
+    "errors": []
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "logoTop": 44,
+    "panelGap": 16,
+    "footerGap": 74.625,
+    "progress": null,
+    "page": "error.html",
+    "viewport": [
+      1280,
+      720
+    ],
+    "errors": []
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "logoTop": 44,
+    "panelGap": 16,
+    "footerGap": 57.8125,
+    "progress": null,
+    "page": "game.html",
+    "viewport": [
+      1280,
+      720
+    ],
+    "errors": []
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "logoTop": 44,
+    "panelGap": 16,
+    "footerGap": 10.859375,
+    "progress": null,
+    "page": "help.html",
+    "viewport": [
+      1280,
+      720
+    ],
+    "errors": []
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "logoTop": 44,
+    "panelGap": 16,
+    "footerGap": 5.828125,
+    "progress": null,
+    "page": "index.html",
+    "viewport": [
+      1280,
+      720
+    ],
+    "errors": []
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "logoTop": 44,
+    "panelGap": 15,
+    "footerGap": 24.640625,
+    "progress": "100%",
+    "page": "loading.html",
+    "viewport": [
+      1280,
+      720
+    ],
+    "errors": []
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "logoTop": 44,
+    "panelGap": 16,
+    "footerGap": 51.828125,
+    "progress": null,
+    "page": "offline.html",
+    "viewport": [
+      1280,
+      720
+    ],
+    "errors": []
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "logoTop": 44,
+    "panelGap": 16,
+    "footerGap": 21.625,
+    "progress": null,
+    "page": "settings.html",
+    "viewport": [
+      1280,
+      720
+    ],
+    "errors": []
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "logoTop": 44,
+    "panelGap": 16,
+    "footerGap": 74.625,
+    "progress": null,
+    "page": "source-menu.html",
+    "viewport": [
+      1280,
+      720
+    ],
+    "errors": []
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "logoTop": 44,
+    "panelGap": 16,
+    "footerGap": 31.625,
+    "progress": null,
+    "page": "status.html",
+    "viewport": [
+      1280,
+      720
+    ],
+    "errors": []
+  },
+  {
+    "width": 1366,
+    "height": 768,
+    "logoTop": 44,
+    "panelGap": 16,
+    "footerGap": 67.234375,
+    "progress": null,
+    "page": "about.html",
+    "viewport": [
+      1366,
+      768
+    ],
+    "errors": []
+  },
+  {
+    "width": 1366,
+    "height": 768,
+    "logoTop": 44,
+    "panelGap": 16,
+    "footerGap": 122.625,
+    "progress": null,
+    "page": "error.html",
+    "viewport": [
+      1366,
+      768
+    ],
+    "errors": []
+  },
+  {
+    "width": 1366,
+    "height": 768,
+    "logoTop": 44,
+    "panelGap": 16,
+    "footerGap": 105.8125,
+    "progress": null,
+    "page": "game.html",
+    "viewport": [
+      1366,
+      768
+    ],
+    "errors": []
+  },
+  {
+    "width": 1366,
+    "height": 768,
+    "logoTop": 44,
+    "panelGap": 16,
+    "footerGap": 58.859375,
+    "progress": null,
+    "page": "help.html",
+    "viewport": [
+      1366,
+      768
+    ],
+    "errors": []
+  },
+  {
+    "width": 1366,
+    "height": 768,
+    "logoTop": 44,
+    "panelGap": 16,
+    "footerGap": 53.828125,
+    "progress": null,
+    "page": "index.html",
+    "viewport": [
+      1366,
+      768
+    ],
+    "errors": []
+  },
+  {
+    "width": 1366,
+    "height": 768,
+    "logoTop": 44,
+    "panelGap": 15,
+    "footerGap": 72.640625,
+    "progress": "100%",
+    "page": "loading.html",
+    "viewport": [
+      1366,
+      768
+    ],
+    "errors": []
+  },
+  {
+    "width": 1366,
+    "height": 768,
+    "logoTop": 44,
+    "panelGap": 16,
+    "footerGap": 99.828125,
+    "progress": null,
+    "page": "offline.html",
+    "viewport": [
+      1366,
+      768
+    ],
+    "errors": []
+  },
+  {
+    "width": 1366,
+    "height": 768,
+    "logoTop": 44,
+    "panelGap": 16,
+    "footerGap": 69.625,
+    "progress": null,
+    "page": "settings.html",
+    "viewport": [
+      1366,
+      768
+    ],
+    "errors": []
+  },
+  {
+    "width": 1366,
+    "height": 768,
+    "logoTop": 44,
+    "panelGap": 16,
+    "footerGap": 122.625,
+    "progress": null,
+    "page": "source-menu.html",
+    "viewport": [
+      1366,
+      768
+    ],
+    "errors": []
+  },
+  {
+    "width": 1366,
+    "height": 768,
+    "logoTop": 44,
+    "panelGap": 16,
+    "footerGap": 79.625,
+    "progress": null,
+    "page": "status.html",
+    "viewport": [
+      1366,
+      768
+    ],
+    "errors": []
+  },
+  {
+    "width": 390,
+    "height": 1120,
+    "logoTop": 46,
+    "panelGap": 20,
+    "footerGap": 0,
+    "progress": null,
+    "page": "about.html",
+    "viewport": [
+      390,
+      844
+    ],
+    "errors": []
+  },
+  {
+    "width": 390,
+    "height": 996,
+    "logoTop": 46,
+    "panelGap": 20,
+    "footerGap": 0,
+    "progress": null,
+    "page": "error.html",
+    "viewport": [
+      390,
+      844
+    ],
+    "errors": []
+  },
+  {
+    "width": 390,
+    "height": 965,
+    "logoTop": 46,
+    "panelGap": 20,
+    "footerGap": 0,
+    "progress": null,
+    "page": "game.html",
+    "viewport": [
+      390,
+      844
+    ],
+    "errors": []
+  },
+  {
+    "width": 390,
+    "height": 1101,
+    "logoTop": 46,
+    "panelGap": 20,
+    "footerGap": 0,
+    "progress": null,
+    "page": "help.html",
+    "viewport": [
+      390,
+      844
+    ],
+    "errors": []
+  },
+  {
+    "width": 390,
+    "height": 1125,
+    "logoTop": 46,
+    "panelGap": 20,
+    "footerGap": 0,
+    "progress": null,
+    "page": "index.html",
+    "viewport": [
+      390,
+      844
+    ],
+    "errors": []
+  },
+  {
+    "width": 390,
+    "height": 1221,
+    "logoTop": 46,
+    "panelGap": 20,
+    "footerGap": 0,
+    "progress": "100%",
+    "page": "loading.html",
+    "viewport": [
+      390,
+      844
+    ],
+    "errors": []
+  },
+  {
+    "width": 390,
+    "height": 1031,
+    "logoTop": 46,
+    "panelGap": 20,
+    "footerGap": 0,
+    "progress": null,
+    "page": "offline.html",
+    "viewport": [
+      390,
+      844
+    ],
+    "errors": []
+  },
+  {
+    "width": 390,
+    "height": 1053,
+    "logoTop": 46,
+    "panelGap": 20,
+    "footerGap": 0,
+    "progress": null,
+    "page": "settings.html",
+    "viewport": [
+      390,
+      844
+    ],
+    "errors": []
+  },
+  {
+    "width": 390,
+    "height": 996,
+    "logoTop": 46,
+    "panelGap": 20,
+    "footerGap": 0,
+    "progress": null,
+    "page": "source-menu.html",
+    "viewport": [
+      390,
+      844
+    ],
+    "errors": []
+  },
+  {
+    "width": 390,
+    "height": 1084,
+    "logoTop": 46,
+    "panelGap": 20,
+    "footerGap": 0,
+    "progress": null,
+    "page": "status.html",
+    "viewport": [
+      390,
+      844
+    ],
+    "errors": []
+  }
+]
