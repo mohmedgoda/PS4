@@ -10,3 +10,6 @@ index، game، loading، status، settings، offline، error، help، about، so
 
 ## الفحص والتسليم
 اقرأ docs/AUDIT_RECONCILIATION_AR.md، وdocs/DESIGN_LOCK.md، وdocs/MUSE_PROMPT_AR.md. أحدث الصور في docs/previews_v2، وبيانات المقاسات في LAYOUT_TEST_RESULTS.json. اختبارات Node قابلة للتكرار تحت docs/tests. اختبار HTTP حقيقي وService Worker لم يكتمل بسبب حظر localhost؛ عرض Chromium فعلي لكن loader استجابات محاكاة، وSW والصوت اختبارات وحدات. لا توجد نتيجة PS4 فعلية ولا نشر من هذه الجلسة. الحزمة خاصة بالواجهة واللعبة فقط.
+
+## v2.2.0 — تجربة ملء الشاشة (2026-11-29)
+الموقع نفسه هو عالم اللعبة: خلفية حية بملء الشاشة، مشهد مختلف لكل صفحة، تحكم DualShock 4 أولًا (أسهم + X + O + Start)، إعدادات داخل العالم، مؤثرا اختيار وتأكيد جديدان، وقفل العرض للتلفزيون (لا تمرير على 720p/768p/1080p). راجع FINAL_TEST_RESULTS.md في deliverables.
