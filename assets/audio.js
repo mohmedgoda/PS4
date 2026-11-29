@@ -1,13 +1,15 @@
-/* GODA WORLD — Mario audio system v2.1.0 (owner decision 2026-11-29).
+/* GODA WORLD — Mario audio system v2.2.0 (owner decisions 2026-11-29).
+ * v2.2.0: + select/confirm menu SFX, SFX on/off setting.
  * Original 8-bit music + SFX composed and synthesized for this project.
  * No Nintendo recordings, melodies or assets. No recitation in this project
  * (the recitation stays in MOHANDSCO only).
  * ES5 only, safe for the old PS4 WebKit. Music: autoplay attempt on every
  * new page open + first-gesture fallback. One tab plays music at a time
  * (localStorage lease, same pattern as the proven MOHANDSCO audio fixes).
- * Mute + volume + music on/off are saved in localStorage.
- * window.GodaAudio.sfx('jump'|'coin'|'stomp'|'win'|'lose'|'load') is used
- * by the game and the loader. SFX never break the game when audio fails.
+ * Mute + volume + music on/off + SFX on/off are saved in localStorage.
+ * window.GodaAudio.sfx('jump'|'coin'|'stomp'|'win'|'lose'|'load'|
+ *   'select'|'confirm') is used by the game, the loader and the menus.
+ * SFX never break the game when audio fails.
  */
 (function () {
   'use strict';
@@ -17,7 +19,7 @@
   var prefsKey = 'goda-world-audio-prefs:' + root;
   var owner = Date.now() + '-' + Math.random();
   var timer = 0, storageOK = true, pending = false, musicOn = true;
-  var muted = false, volume = 0.8;
+  var muted = false, volume = 0.8, sfxOn = true;
 
   var box = document.getElementById('audio-controls');
   var toggleBtn = document.getElementById('audio-music');
@@ -34,13 +36,14 @@
         if (typeof p.muted === 'boolean') muted = p.muted;
         if (typeof p.volume === 'number' && p.volume >= 0 && p.volume <= 1) volume = p.volume;
         if (typeof p.musicOn === 'boolean') musicOn = p.musicOn;
+        if (typeof p.sfxOn === 'boolean') sfxOn = p.sfxOn;
       }
     } catch (e) { storageOK = false; }
   }
   function savePrefs() {
     if (!storageOK) return;
     try {
-      localStorage.setItem(prefsKey, JSON.stringify({ muted: muted, volume: volume, musicOn: musicOn }));
+      localStorage.setItem(prefsKey, JSON.stringify({ muted: muted, volume: volume, musicOn: musicOn, sfxOn: sfxOn }));
     } catch (e) { storageOK = false; }
   }
   loadPrefs();
@@ -59,7 +62,7 @@
     return a;
   }
   var music = makeAudio('assets/audio/music.mp3', true, 'goda-music');
-  var sfxNames = ['jump', 'coin', 'stomp', 'win', 'lose', 'load'];
+  var sfxNames = ['jump', 'coin', 'stomp', 'win', 'lose', 'load', 'select', 'confirm'];
   var sfxEls = {};
   (function () {
     var i;
@@ -163,7 +166,7 @@
   /* ---------- SFX (independent of the music lease) ---------- */
   function sfx(name) {
     var a = sfxEls[name];
-    if (!a || muted) return;
+    if (!a || muted || !sfxOn) return;
     try {
       a.currentTime = 0;
       playEl(a, null, null);
@@ -207,7 +210,19 @@
   window.GodaAudio = {
     sfx: sfx,
     toggleMusic: toggleMusic,
-    musicPlaying: function () { return !music.paused; }
+    musicPlaying: function () { return !music.paused; },
+    setSfxOn: function (v) { sfxOn = !!v; savePrefs(); },
+    sfxOn: function () { return sfxOn; },
+    setVolume: function (v) {
+      volume = Math.max(0, Math.min(1, Number(v) || 0));
+      savePrefs(); applyLevels();
+    },
+    getVolume: function () { return volume; },
+    setMusicOn: function (v) {
+      musicOn = !!v; savePrefs();
+      if (musicOn) start(true); else stop();
+    },
+    musicOn: function () { return musicOn; }
   };
 
   /* Attempt autoplay on every new page open; first gesture retries. */
