@@ -38,3 +38,6 @@
 - Sound control moved to the top corner (top-left on desktop/TV, top-right stacked vertically on mobile) — it no longer covers the footer signature or the ATARI logo on any size.
 - Static floating coins removed from castle/night/credits/green scenes — they overlapped the centred hero text. Coins exist only inside the cinematic run now.
 - Cache v3.0.1, 23 files (14 UI + 9 audio). All other v3.0.0 rules unchanged.
+
+## v4.0.0 — The Golden Kingdom (2026-11-29)
+Design source: GODA_WORLD_V4_MUSE_DESIGN.zip (reference package). Canvas-drawn Pixel Art kingdom, giant GODA WORLD wordmark, ATARI brandmark (inline SVG), chapter tracker, castle final screen, Mohamed Gouda signature, fan-project note. No menus, no HUD, no gameplay; automatic ~30s run then the castle. Audio system unchanged (original 8-bit music + SFX). DESIGN REVIEW removed from production. Cache v4.0.0: 11 UI + 9 audio = 20 files. MOHANDSCO untouched.
