@@ -127,10 +127,10 @@
       else if (k === 13 || k === 32) { e.preventDefault(); confirm(); }
       else if (k === 27 || k === 8) { e.preventDefault(); back(); }
     } else {
-      if (k === 37 || k === 65) { kb.left = true; if (onPlayInput) onPlayInput(); }
-      else if (k === 39 || k === 68) { kb.right = true; if (onPlayInput) onPlayInput(); }
+      if (k === 37 || k === 65) { e.preventDefault(); kb.left = true; if (onPlayInput) onPlayInput(); }
+      else if (k === 39 || k === 68) { e.preventDefault(); kb.right = true; if (onPlayInput) onPlayInput(); }
       else if (k === 38 || k === 87 || k === 32) { e.preventDefault(); kb.jump = true; jumpQueuedAt = Date.now(); if (onPlayInput) onPlayInput(); }
-      else if (k === 40 || k === 83) { kb.down = true; }
+      else if (k === 40 || k === 83) { e.preventDefault(); kb.down = true; }
       else if (k === 27) { enterMenu(); }
     }
   });
