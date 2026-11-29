@@ -12,3 +12,13 @@
 
 ## تعديل الصوت v2.1.0 — قرار المالك 2026-11-29
 نظام ماريو الصوتي فقط: موسيقى 8-bit أصلية ومؤثرات من تأليف المشروع، بدون تسجيلات أو ألحان Nintendo وبدون تلاوة في GODA WORLD. التلاوة تبقى في MOHANDSCO فقط. باقي بنود القفل كما هي.
+
+## v2.2.0 — Fullscreen World (owner order 2026-11-29)
+- The website IS the game: the living world canvas covers the whole viewport on every page; traditional boxes/containers removed; content floats over the world as signs, blocks and pipes.
+- One scene per page inside the same identity: green (home/play/loading), castle (status), underground (settings), instruction room (help), night (offline), game over (error), credits (about/rights).
+- Controller-first input (input.js): keyboard + Gamepad API + click/touch, separate MENU and PLAY modes, X confirms/jumps, O goes back, Start toggles modes; anti-double-fire guard (120 ms action stamp + 300 ms click suppression) and 200 ms jump buffering.
+- HUD: PLAYER / WORLD / COINS / LIVES / NETWORK / FW on every page.
+- Settings is an in-world menu list (music, SFX, volume, autoplay, difficulty, reset, back), saved in localStorage.
+- Audio: + select/confirm SFX (9 audio files total), SFX on/off setting.
+- TV lock: no scrolling and no overflow at 1280x720 / 1366x768 / 1920x1080; mobile keeps vertical scroll.
+- Identity, palette, assets, rights and MOHANDSCO separation unchanged.

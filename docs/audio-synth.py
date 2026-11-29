@@ -181,4 +181,16 @@ load_blip = np.concatenate([
     envelope(square(N["E6"], 0.08, 0.45), decay=0.05),
 ])
 save_wav(os.path.join(OUT, "sfx-load.wav"), load_blip)
+# v2.2.0 — menu navigation sounds (original, same chiptune style)
+select = np.concatenate([
+    envelope(square(N["G5"], 0.05, 0.45), decay=0.03),
+    envelope(square(N["C6"], 0.06, 0.45), decay=0.04),
+])
+save_wav(os.path.join(OUT, "sfx-select.wav"), select)
+confirm = np.concatenate([
+    envelope(square(N["E5"], 0.08, 0.5), decay=0.05),
+    envelope(square(N["G5"], 0.08, 0.5), decay=0.05),
+    envelope(square(N["C6"], 0.20, 0.5), decay=0.12),
+])
+save_wav(os.path.join(OUT, "sfx-confirm.wav"), confirm)
 print("ALL WAV DONE")
