@@ -22,3 +22,19 @@
 - Audio: + select/confirm SFX (9 audio files total), SFX on/off setting.
 - TV lock: no scrolling and no overflow at 1280x720 / 1366x768 / 1920x1080; mobile keeps vertical scroll.
 - Identity, palette, assets, rights and MOHANDSCO separation unchanged.
+
+## v3.0.0 — CINEMATIC RETRO EXPERIENCE (2026-11-29)
+- Concept correction: NOT a playable game, NOT a dashboard, NOT a gaming platform. A short-use interface (~30 s): a full-screen Pixel Art world, an automatic cinematic run, and a castle final screen with the REAL device status.
+- REMOVED: navigation menu (HOME/PLAY/LOADING/STATUS/SETTINGS/HELP), HUD (PLAYER/WORLD/COINS/LIVES/NETWORK/FW), game card + all game controls (AUTO/PAUSE/RESET/JUMP/arrows), lives counter, level selection, settings boxes, all unnecessary buttons. Pages deleted: game.html, loading.html, settings.html, help.html. Engines deleted: assets/game.js, assets/input.js, assets/settings.js, assets/load.js.
+- KEPT: Atari logo (bigger, top), GODA WORLD title, Mohamed Gouda signature, footer rights links (about / source-menu / offline), the 8-bit music + SFX system (audio.js unchanged), the UI offline cache (own cache names), device detection (real status only), all mandatory rights and warnings.
+- NEW: assets/cinematic.js — a light scripted timeline (~30 s, no input, no physics, no collisions): the character runs across the world, jumps 4 pipes, collects 14 coins, passes 3 golden blocks, reaches the castle. Parallax: clouds 0.15x, hills 0.4x, ground 1.0x. The run advances only while the page is visible; reduced motion skips to the final screen after a short beat.
+- FINAL SCREEN (status.html, castle scene): ATARI logo, GODA WORLD, the REAL status message as the hero (PS4 firmware when really detected, otherwise "افتح من متصفح PS4..."), Mohamed Gouda signature, status-appropriate SFX (win when firmware detected, confirm otherwise). Reaching the castle is NOT proof of any device action — stated on the page.
+- Sound control: one minimal corner control (music toggle + mute + volume) on every page; nothing else interactive.
+- Pages (7): index (cinematic), status (final castle), offline (night), error (game over), about (credits), source-menu (rights), 404 (new, green). Cache v3.0.0: 14 UI + 9 audio = 23 files.
+- TV lock: no scrolling or clipping at 1280x720 / 1366x768 / 1920x1080; mobile keeps vertical scroll. Identity, palette, assets, rights and MOHANDSCO separation unchanged.
+
+## v3.0.1 — visual fixes (2026-11-29, same session)
+- Character feet exactly on the ground line (WALK_Y 178); character centred on screen (x=240) so it stays visible on portrait phones where the canvas is cover-cropped.
+- Sound control moved to the top corner (top-left on desktop/TV, top-right stacked vertically on mobile) — it no longer covers the footer signature or the ATARI logo on any size.
+- Static floating coins removed from castle/night/credits/green scenes — they overlapped the centred hero text. Coins exist only inside the cinematic run now.
+- Cache v3.0.1, 23 files (14 UI + 9 audio). All other v3.0.0 rules unchanged.
