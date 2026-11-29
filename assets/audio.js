@@ -1,4 +1,6 @@
-/* GODA WORLD — Mario audio system v2.2.0 (owner decisions 2026-11-29).
+/* GODA WORLD — Mario audio system v4.0.0 (owner decisions 2026-11-29).
+ * v4.0.0: music button is glyph-only (♪ / ❚❚) to match the Golden Kingdom
+ * audio control; everything else unchanged (lease, prefs, autoplay, SFX).
  * v2.2.0: + select/confirm menu SFX, SFX on/off setting.
  * Original 8-bit music + SFX composed and synthesized for this project.
  * No Nintendo recordings, melodies or assets. No recitation in this project
@@ -86,7 +88,7 @@
     }
     if (volInput) volInput.value = String(Math.round(volume * 100));
     if (musicSetting) musicSetting.checked = musicOn;
-    if (toggleBtn) toggleBtn.textContent = music.paused ? '♪ تشغيل الموسيقى' : '❚❚ إيقاف الموسيقى';
+    if (toggleBtn) { toggleBtn.textContent = music.paused ? '♪' : '❚❚'; toggleBtn.setAttribute('aria-label', music.paused ? 'تشغيل الموسيقى' : 'إيقاف الموسيقى'); }
   }
   function say(s) { if (statusEl) statusEl.textContent = s; }
 
@@ -169,7 +171,9 @@
     if (!a || muted || !sfxOn) return;
     try {
       a.currentTime = 0;
-      playEl(a, null, null);
+      /* No-op failure handler: a blocked SFX must never surface as an
+         unhandled rejection (e.g. autoplay policy before any gesture). */
+      playEl(a, null, function () {});
     } catch (e) {}
   }
 

@@ -1,222 +1,62 @@
-/* GODA WORLD — living world scenes v3.0.0.
- * One full-screen canvas behind every page. Each page has its own scene
- * inside the same identity: cinematic run, castle, night, game over,
- * credits. The cinematic scene is a scripted run (cinematic.js drives it):
- * the character runs, jumps the pipes and collects the coins, then reaches
- * the castle. Reaching the castle proves nothing about the device — the
- * final screen shows the real device status.
- * ES5 only, safe for the old PS4 WebKit. Animation stops when the page is
- * hidden and when the user prefers reduced motion (single static frame).
- * Device info, network status and offline storage reporting are unchanged.
+/* GODA WORLD — The Golden Kingdom v4.0.0.
+ * Design: GODA_WORLD_V4_MUSE_DESIGN.zip (reference package, 2026-11-29).
+ * The canvas scenes, DOM layout, CSS and copy are the reference design,
+ * applied verbatim. Production differences only:
+ * - DESIGN REVIEW menu removed (preview-only in the reference).
+ * - No #hash routing: each page file sets window.GODA_PAGE; links are
+ *   real page files (index/status/offline/error/about/source-menu/404).
+ * - No inline <audio id="music">: audio.js owns the music + SFX system
+ *   (same original 8-bit music + SFX, lease, prefs, autoplay attempt).
+ * - The offline page shows the REAL service-worker cache state.
+ * - Coin/jump SFX during the home run via GodaAudio (fail-safe).
+ * - Final-screen sound: win only when a PS4 firmware was really detected.
+ * ES5 only, safe for the old PS4 WebKit. Animation stops advancing when
+ * the page is hidden; reduced motion shows a static frame and skips the
+ * intro to the final screen. Reaching the castle proves nothing.
  */
-(function () {
-  'use strict';
-  var main = document.querySelector('main.world');
-  var scene = (main && main.getAttribute('data-scene')) || 'green';
-  var c = document.getElementById('scenery');
-  var g = c ? c.getContext('2d') : null;
-  var W = 480, H = 270, time = 0, loadP = 0, reduced = false, wt = 0;
-  try { reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
-  var SCENES = {
-    cinematic:  { sky: ['#4484ee', '#77bbff', '#9fd4ff'], hill: '#429f59', ground: '#49a95e', dirt: '#a85a30', clouds: true,  pipes: false, coins: false, stars: false },
-    green:      { sky: ['#4484ee', '#77bbff', '#9fd4ff'], hill: '#429f59', ground: '#49a95e', dirt: '#a85a30', clouds: true,  pipes: true,  coins: false, stars: false },
-    castle:     { sky: ['#7a4a8f', '#c96a4a', '#e8a05a'], hill: '#5a4a6a', ground: '#6a5a7a', dirt: '#4a3a5a', clouds: true,  pipes: false, coins: false, stars: false, castle: true },
-    underground:{ sky: ['#2a1a10', '#4a2e18', '#5a3a22'], hill: '#3a2a1a', ground: '#6a4a2a', dirt: '#8a5a30', clouds: false, pipes: true,  coins: false, stars: false, torches: true },
-    room:       { sky: ['#8a5a3a', '#b98a5a', '#d8a878'], hill: '#6a4a2a', ground: '#8a5a30', dirt: '#5a3a22', clouds: false, pipes: false, coins: false, stars: false, signs: true },
-    night:      { sky: ['#060a20', '#16244d', '#24365d'], hill: '#1a2a4a', ground: '#1e3a2a', dirt: '#2a1a10', clouds: false, pipes: true,  coins: false, stars: true,  moon: true },
-    gameover:   { sky: ['#120404', '#3a0a0a', '#5a1414'], hill: '#2a0a0a', ground: '#1e1e1e', dirt: '#3a1a1a', clouds: false, pipes: false, coins: false, stars: false },
-    credits:    { sky: ['#060a20', '#14224d', '#1e2a5a'], hill: '#1a2a4a', ground: '#1e3a2a', dirt: '#2a1a10', clouds: false, pipes: false, coins: false, stars: true,  moon: true }
-  };
-  var S = SCENES[scene] || SCENES.green;
-  var SPRITE = ['....RRRRR.......', '...RRRRRRRRR....', '...DDDSSDS......', '..DSDSSSDSSS....', '..DSDDSSSDSSS...', '...DDSSSSDDDD...', '.....SSSSSS.....', '....RRBRRR......', '...RRRBRRBRR....', '..SSRBBBBBRSS...', '..SSBBBBBBSSS...', '...BBBBBBBB.....', '...BBB..BBB.....', '..BBB....BBB....', '.DDD......DDD...', 'DDDD......DDDD..'];
-  var SPAL = { R: '#df382a', D: '#64311e', S: '#ffca83', B: '#2255b8' };
 
-  function R(x, y, w, h, col) { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), Math.ceil(w), Math.ceil(h)); }
-  function walker(x, y, scale, flip) {
-    var px, py, v;
-    for (py = 0; py < 16; py++) {
-      for (px = 0; px < 16; px++) {
-        v = SPRITE[py][px];
-        if (SPAL[v]) {
-          var xx = flip ? 15 - px : px;
-          var dy = (py > 12 && Math.floor(wt * 10) % 2) ? (px < 8 ? -1 : 1) * scale : 0;
-          R(x + xx * 1.6 * scale - 3 * scale, y + py * 1.7 * scale + dy, 1.6 * scale, 1.7 * scale, SPAL[v]);
-        }
-      }
-    }
-  }
-  function paint() {
-    if (!g) return;
-    var i, j, x, y;
-    wt = time;
-    var cin = (scene === 'cinematic' && window.GodaCinematic) ? GodaCinematic.state : null;
-    var scroll = cin ? cin.scroll : 0;
-    R(0, 0, W, H * 0.34, S.sky[0]);
-    R(0, H * 0.34, W, H * 0.34, S.sky[1]);
-    R(0, H * 0.68, W, H * 0.12, S.sky[2]);
-    if (S.stars) {
-      for (i = 0; i < 40; i++) {
-        x = (i * 137 + 31) % W; y = (i * 53 + 11) % Math.floor(H * 0.5);
-        var tw = 0.5 + 0.5 * Math.sin(time * 2 + i);
-        R(x, y, 2, 2, tw > 0.3 ? '#fff7d8' : '#c9d8ff');
-      }
-    }
-    if (S.moon) { R(400, 22, 34, 34, '#fff7d8'); R(408, 30, 20, 20, '#f2e2a0'); }
-    if (S.clouds) {
-      for (i = 0; i < 5; i++) {
-        if (cin) {
-          x = ((((i * 137 + 12) - scroll * 0.15) % 560) + 560) % 560 - 80;
-        } else {
-          x = ((i * 137 + 12) % 560) - 40 + (reduced ? 0 : (time * 6) % 560) - 280;
-          if (x < -80) x += 560;
-        }
-        y = 26 + (i % 3) * 22;
-        R(x + 8, y, 32, 7, '#f7f6e9'); R(x, y + 7, 48, 10, '#f7f6e9'); R(x + 5, y + 17, 38, 4, '#c9e7f6');
-      }
-    }
-    var hoff = cin ? (scroll * 0.4) % 157 : 0;
-    for (i = cin ? -1 : 0; i < (cin ? 5 : 4); i++) {
-      x = i * 157 - 40 - hoff;
-      for (j = 0; j < 9; j++) R(x + j * 9, H * 0.8 - j * H * 0.021, 165 - j * 18, H * 0.021 + 1, S.hill);
-    }
-    if (S.castle || cin) {
-      var cx = cin ? cin.castleX : 300;
-      if (cx > -140 && cx < W + 40) {
-        R(cx, 96, 110, 120, '#8a8a9a'); R(cx + 8, 96, 94, 6, '#6a6a7a');
-        R(cx - 16, 120, 26, 96, '#7a7a8a'); R(cx + 100, 120, 26, 96, '#7a7a8a');
-        R(cx - 16, 112, 26, 8, '#5a5a6a'); R(cx + 100, 112, 26, 8, '#5a5a6a');
-        R(cx + 52, 70, 6, 26, '#3a3a4a'); R(cx + 58, 70, 22, 12, '#e83a3a');
-        R(cx + 42, 176, 26, 40, '#3a2a1a');
-        for (i = 0; i < 3; i++) R(cx + 16 + i * 28, 120, 12, 16, '#2a2a3a');
-      }
-    }
-    if (S.torches) {
-      R(0, 0, W, 18, '#2a1a10');
-      for (i = 0; i < 6; i++) {
-        x = 30 + i * 80;
-        R(x, 18, 4, 14, '#6a4a2a');
-        var fl = 6 + Math.floor(Math.sin(time * 9 + i * 2) * 2);
-        R(x - 2, 18 - fl, 8, fl, '#ffdf42');
-      }
-    }
-    if (S.signs) {
-      for (i = 0; i < 3; i++) {
-        x = 60 + i * 140;
-        R(x, 60, 90, 60, '#8a5a30'); R(x + 4, 64, 82, 52, '#c98a5a');
-        R(x + 8, 70, 74, 6, '#5a3a22'); R(x + 8, 82, 74, 6, '#5a3a22'); R(x + 8, 94, 50, 6, '#5a3a22');
-      }
-    }
-    R(0, H * 0.8, W, H * 0.2, S.ground);
-    var goff = cin ? (scroll % 16) : 0;
-    for (i = -16; i < W; i += 16) {
-      R(i - goff, H - 13, 15, 13, S.dirt); R(i - goff, H - 13, 15, 2, '#e2a35f'); R(i - goff, H - 2, 15, 2, '#693c29');
-    }
-    if (cin) {
-      for (i = 0; i < cin.pipes.length; i++) {
-        x = cin.pipes[i] - scroll;
-        if (x < -40 || x > W + 40) continue;
-        R(x + 3, H * 0.8 - 42 + 9, 28, 33, '#188e45'); R(x + 6, H * 0.8 - 42 + 10, 5, 32, '#9add5c');
-        R(x, H * 0.8 - 42, 34, 11, '#126134'); R(x + 2, H * 0.8 - 42 + 2, 30, 7, '#49b64b');
-      }
-      for (i = 0; i < cin.blocks.length; i++) {
-        x = cin.blocks[i].x - scroll;
-        if (x < -30 || x > W + 30) continue;
-        y = cin.blocks[i].y;
-        R(x, y, 20, 20, '#a76621'); R(x + 2, y + 2, 16, 16, '#ffdf42'); R(x + 2, y + 14, 16, 4, '#c98a2a');
-      }
-      for (i = 0; i < cin.coins.length; i++) {
-        if (cin.coins[i].taken) continue;
-        x = cin.coins[i].x - scroll;
-        if (x < -20 || x > W + 20) continue;
-        y = cin.coins[i].y + Math.sin(time * 3 + i) * 2;
-        var ccw = 5 + Math.abs(Math.sin(time * 6 + i)) * 5;
-        R(x, y, ccw, 14, '#a76621'); R(x + 1, y + 1, ccw - 2, 12, '#ffdf42');
-      }
-      if (cin.phase === 'arrived') wt = 0;
-      walker(cin.charX, cin.charY, 1.4, false);
-    } else if (S.pipes) {
-      for (i = 0; i < 3; i++) {
-        x = 90 + i * 160;
-        R(x + 3, H * 0.8 - 42 + 9, 28, 33, '#188e45'); R(x + 6, H * 0.8 - 42 + 10, 5, 32, '#9add5c');
-        R(x, H * 0.8 - 42, 34, 11, '#126134'); R(x + 2, H * 0.8 - 42 + 2, 30, 7, '#49b64b');
-      }
-    }
-    if (!cin && S.coins) {
-      for (i = 0; i < 6; i++) {
-        x = 50 + i * 72;
-        y = H * 0.42 + Math.sin(time * 3 + i) * 4;
-        var cw = 5 + Math.abs(Math.sin(time * 6 + i)) * 5;
-        R(x, y, cw, 14, '#a76621'); R(x + 1, y + 1, cw - 2, 12, '#ffdf42');
-      }
-    }
-    if (S.castle) {
-      wt = 0;
-      walker(250, H * 0.8 - 38, 1.4, false);
-    }
-  }
-  function loop() {
-    if (!document.hidden) {
-      time += 1 / 60;
-      if (scene === 'cinematic' && window.GodaCinematic && GodaCinematic.tick) GodaCinematic.tick(1 / 60);
-      paint();
-    }
-    if (!reduced && window.requestAnimationFrame) window.requestAnimationFrame(loop);
-  }
-  if (c) {
-    c.width = W; c.height = H;
-    paint();
-    if (!reduced) {
-      if (window.requestAnimationFrame) window.requestAnimationFrame(loop);
-      else setInterval(function () { if (!document.hidden) { time += 0.1; paint(); } }, 100);
-    }
-  }
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) paint(); });
+(function(){'use strict';var c=document.getElementById('scenery'),g=c.getContext('2d'),W=640,H=360,scene='home',t=0,elapsed=0,last=0,scroll=0,scale=1,portrait=false,reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches,doc=document;function $(id){return doc.getElementById(id)}function R(x,y,w,h,k){g.fillStyle=k;g.fillRect(Math.floor(x),Math.floor(y),Math.ceil(w),Math.ceil(h))}function poly(p,k){g.fillStyle=k;g.beginPath();g.moveTo(p[0][0],p[0][1]);for(var i=1;i<p.length;i++)g.lineTo(p[i][0],p[i][1]);g.closePath();g.fill()}function mod(x,n){return ((x%n)+n)%n}function rand(i){var x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)}function disk(x,y,r,k){for(var i=-r;i<=r;i+=2){var w=Math.floor(Math.sqrt(r*r-i*i));R(x-w,y+i,w*2,2,k)}}
+function sky(mode){var colors=mode==='day'?['#244d89','#5b9fd1','#e2cfa2']:mode==='sunset'?['#222d62','#a75d78','#ffcb85']:mode==='red'?['#211c38','#6b3c50','#d58c62']:['#08152e','#182c55','#47577b'];var gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,colors[0]);gr.addColorStop(.54,colors[1]);gr.addColorStop(.9,colors[2]);g.fillStyle=gr;g.fillRect(0,0,W,H);if(mode==='night'||mode==='red'){for(var i=0;i<105;i++){var x=rand(i+1)*W,y=rand(i+200)*195;R(x,y,i%8===0?2:1,i%8===0?2:1,i%5===0?'#f8d993':'#9fb8d2')}disk(W*.79,66,31,'#677b99');disk(W*.79,66,26,'#e5d6ac');disk(W*.79+10,58,23,'#9bacc1')}else{var sx=W*.79;disk(sx,94,56,mode==='sunset'?'#d79076':'#e9bd83');disk(sx,94,39,'#ffe2a4');for(var j=0;j<4;j++)R(sx-42,107+j*6,84,2,mode==='sunset'?'#e3a176':'#f3cc97')}}
+function cloud(x,y,s,night){var a=night?'#344866':'#f5e5d0',b=night?'#263754':'#c4d0d1',d=night?'#485574':'#fff4dc';R(x+5*s,y+8*s,50*s,8*s,b);R(x,y+5*s,58*s,8*s,a);R(x+10*s,y,20*s,8*s,a);R(x+25*s,y-5*s,18*s,13*s,a);R(x+30*s,y-5*s,9*s,2*s,d);R(x+5*s,y+5*s,11*s,2*s,d);R(x+47*s,y+2*s,9*s,5*s,a)}
+function mountain(x,b,w,h,k,shade,snow){var p=[[x,b],[x+w*.1,b-h*.22],[x+w*.2,b-h*.22],[x+w*.35,b-h*.64],[x+w*.44,b-h*.64],[x+w*.51,b-h],[x+w*.6,b-h*.76],[x+w*.72,b-h*.49],[x+w*.84,b-h*.49],[x+w,b]];poly(p,k);poly([[x+w*.51,b-h],[x+w*.6,b-h*.76],[x+w*.72,b-h*.49],[x+w*.84,b-h*.49],[x+w,b],[x+w*.58,b],[x+w*.48,b-h*.36]],shade);if(snow)poly([[x+w*.35,b-h*.64],[x+w*.44,b-h*.64],[x+w*.51,b-h],[x+w*.6,b-h*.76],[x+w*.65,b-h*.62],[x+w*.52,b-h*.69],[x+w*.46,b-h*.52],[x+w*.43,b-h*.64]],snow)}
+function tree(x,y,s,dark){var a=dark?'#183c43':'#1b584b',b=dark?'#24524d':'#31845e',d=dark?'#3b6f5c':'#6aae70';R(x-3*s,y-25*s,6*s,25*s,'#604c3c');R(x,y-23*s,2*s,23*s,'#98694a');R(x-15*s,y-26*s,30*s,9*s,a);R(x-12*s,y-36*s,24*s,17*s,a);R(x-7*s,y-43*s,14*s,24*s,a);R(x-10*s,y-34*s,14*s,11*s,b);R(x-5*s,y-41*s,7*s,14*s,b);R(x-10*s,y-29*s,5*s,3*s,d);R(x-3*s,y-39*s,4*s,3*s,d)}
+function pipe(x,y,h,night){var a=night?'#194c45':'#16734d',b=night?'#39765e':'#55bd73';R(x-2,y-h-3,34,h+3,'#112f30');R(x,y-h,30,h,a);R(x+3,y-h,6,h,b);R(x+10,y-h,3,h,'#83c28a');R(x+24,y-h,6,h,'#124d40');R(x-5,y-h-6,40,13,'#153e37');R(x-3,y-h-4,36,8,b);R(x-1,y-h-3,6,6,'#b8db8d');R(x-3,y-h+4,36,3,a)}
+function block(x,y,q){R(x,y,22,22,'#492f32');R(x+2,y+2,18,17,q?'#d88636':'#a85c3d');R(x+2,y+2,18,3,'#ffda83');R(x+2,y+5,3,14,'#eab15f');R(x+17,y+5,3,14,'#97502d');if(q){R(x+8,y+6,8,2,'#fff1b5');R(x+14,y+8,2,5,'#fff1b5');R(x+10,y+11,4,2,'#fff1b5');R(x+10,y+15,3,2,'#fff1b5')}else{R(x+2,y+10,18,1,'#653d36');R(x+10,y+3,1,7,'#653d36');R(x+7,y+11,1,8,'#653d36')}}
+function coin(x,y,p){var w=3+Math.abs(Math.sin(p))*7;R(x-w/2-1,y-8,w+2,16,'#92582d');R(x-w/2,y-7,w,14,'#eeb14b');R(x-w/2+1,y-5,w-2,10,'#ffe38a');R(x-1,y-4,2,8,'#d08d36');if(Math.sin(p)>0.8){R(x+7,y-11,1,5,'#fff5bd');R(x+5,y-9,5,1,'#fff5bd')}}
+function brickwall(x,y,w,h,col,edge){R(x,y,w,h,edge);R(x+2,y+2,w-4,h-2,col);for(var yy=y+4;yy<y+h;yy+=9){R(x+2,yy,w-4,1,edge);for(var xx=x+((yy%18)?5:10);xx<x+w-2;xx+=14)R(xx,yy,1,8,edge)}R(x+2,y+2,3,h-2,'#b5a5a0')}
+function castle(x,y,s){g.save();g.translate(Math.floor(x),Math.floor(y));g.scale(s,s);var a='#807d89',d='#4d536a';brickwall(18,-73,108,73,a,d);brickwall(43,-112,58,112,'#98929a',d);brickwall(0,-85,31,85,'#777d8c',d);brickwall(113,-85,31,85,'#777d8c',d);for(var i=0;i<4;i++){R(i*8,-93,6,10,d);R(i*8+1,-92,4,7,a);R(113+i*8,-93,6,10,d);R(114+i*8,-92,4,7,a)}for(i=0;i<5;i++){R(43+i*12,-120,8,10,d);R(44+i*12,-119,6,7,'#aaa0a0')}poly([[38,-115],[72,-153],[106,-115]],'#703e57');poly([[72,-153],[106,-115],[83,-115]],'#482d46');R(70,-164,2,13,'#e5c881');R(72,-164,19,7,'#d76e50');R(72,-157,13,3,'#a44c40');for(i=0;i<4;i++){var xx=[11,58,83,124][i],yy=i===0||i===3?-67:-91;R(xx,yy,7,16,'#424254');R(xx+1,yy+1,5,5,'#e9b973');R(xx+2,yy+7,3,6,'#cf884f')}R(56,-39,33,39,'#51495a');R(61,-44,23,44,'#242436');R(57,-37,31,3,'#c7aa86');R(63,-34,19,34,'#3a2d36');R(64,-32,3,32,'#5c4039');R(80,-17,2,3,'#e3b76c');R(48,0,50,4,'#a38c7e');g.restore()}
+var sprite=['.....rrrrr......','....rRRRRrrr....','....hHHsHs......','...hSHsssHsss...','...hSHHsssHsss..','....hhsssshhhh..','......ssssss....','.....rrbrrr.....','....rrrBrrBrr...','...ssrBBBBBrss..','...ssBBBBBBsss..','....BBBBBBBB....','....BBB..BBB....','...BBB....BBB...','..hhH......Hhh..','.hhhh......hhhh.'];var pal={r:'#9d302c',R:'#ed5841',h:'#4b3031',H:'#794936',s:'#fbc88a',S:'#ffe3ad',b:'#1f5273',B:'#327caa'};function hero(x,y,s,run){var f=Math.floor(t*9)%2;R(x-6,y-1,s*16+12,3,'#1a443c');for(var j=0;j<sprite.length;j++)for(var i=0;i<sprite[j].length;i++){var k=pal[sprite[j][i]];if(k)R(x+i*s,y-16*s+j*s+(run&&j>12?(i<8?f:-f)*s:0),s,s,k)}R(x+6*s,y-15*s,4*s,s,'#ff8460');R(x+7*s,y-7*s,s,s,'#f9d06a');R(x+11*s,y-7*s,s,s,'#f9d06a')}
+function paint(){var mode=scene==='home'?'day':scene==='status'?'sunset':scene==='error'?'red':'night';if(scene==='home'&&elapsed>23)mode='sunset';sky(mode);var night=mode==='night'||mode==='red',p=scene==='home'?scroll:0;for(var i=0;i<9;i++){var cx=mod(i*103+20-p*.08+t*1.3,W+140)-80;cloud(cx,45+(i%4)*34,.65+(i%3)*.35,night)}for(i=-1;i<6;i++){var x=i*155-mod(p*.14,155);mountain(x,250,220,85+(i%3+3)%3*16,night?'#324964':'#7294a0',night?'#263a56':'#577f93',night?null:'#becbd0')}for(i=-1;i<7;i++){x=i*122-mod(p*.29,122);mountain(x,282,170,57+(i%4+4)%4*11,night?'#274d55':'#4d8d77',night?'#1e3949':'#377566',null)}for(i=-1;i<18;i++){x=i*47-mod(p*.51,47);tree(x,290,0.65+rand(i+91)*.4,night)}R(0,284,W,76,night?'#253c3e':'#386c4c');R(0,287,W,5,night?'#4d6952':'#89b668');for(i=-1;i<22;i++){x=i*32-mod(p,32);R(x,305,32,55,night?'#413b42':'#815439');R(x,305,32,5,night?'#777465':'#c89558');R(x,310,32,2,night?'#575048':'#a67142');for(var j=0;j<6;j++){var dx=rand(i*10+j+73)*29;var dy=rand(i*10+j+44)*45;R(x+dx,315+dy,3+j%3,2,night?'#514a4d':'#986842')}R(x,329,32,1,night?'#2f303a':'#6b4433')}R(0,297,W,8,night?'#38554a':'#508953');for(i=0;i<100;i++){x=mod(i*19-p, W);var y=293+rand(i+800)*8;R(x,y,2,3,night?'#657958':'#a3c275');if(i%9===0){R(x,y-4,1,5,'#558a59');R(x-1,y-5,3,2,'#f7d07a')}}
+if(scene==='home'){var px=[440,810,1210,1650,2100,2490],worldX=scroll+W*.37;for(i=0;i<px.length;i++){x=px[i]-p;if(x>-60&&x<W+60)pipe(x,305,42+(i%3)*14,false)}for(i=0;i<15;i++){x=180+i*174-p;if(x>-30&&x<W+30){block(x,224-(i%2)*21,i%3===1);if(i%3!==1)block(x+22,224-(i%2)*21,false)}}for(i=0;i<27;i++){x=120+i*102-p;if(x>-10&&x<W+10&&Math.abs(x-W*.37)>9)coin(x,259-(i%4===0?48:0),t*3+i)}var castleX=2790-p;if(castleX<W+160)castle(castleX,305,1.4);var jump=0;for(i=0;i<px.length;i++){var d=worldX-px[i];if(d>-75&&d<70){var q=(d+75)/145;jump=88*4*q*(1-q)}}hero(W*.37-16,304-jump,2.25,true);for(i=0;i<8;i++){x=W*.37-30-mod(t*25+i*8,50);R(x,300-rand(i+12)*7,2,2,'#d4b47a')}}else if(scene==='status'){castle(portrait?W*.63:W*.61,305,1.65);hero(portrait?W*.62:W*.60,304,2.1,false);for(i=0;i<18;i++){x=W*.57+rand(i+2)*W*.37;R(x,110+rand(i+88)*170,2,2,Math.sin(t*2+i)>0?'#ffdf9b':'#bb835f')}}else if(scene==='error'){pipe(W*.76,305,74,true);R(W*.73,226,62,5,'#8b665e');R(W*.75,209,5,22,'#b18a7b');R(W*.82,209,5,22,'#b18a7b');hero(W*.67,304,2,false)}else{castle(W*.66,305,1.55);pipe(W*.57,305,42,true);for(i=0;i<13;i++)coin(W*.58+i*19,267-(i%3)*12,t*1.5+i);hero(W*.63,304,1.8,false)}
+}
+function device(){var ua=navigator.userAgent||'',m=ua.match(/PlayStation 4[ /]+([0-9.]+)/i),is=/PlayStation 4/i.test(ua);return {ps:is,fw:m?m[1]:null,text:is?(m?'PS4 • إصدار النظام '+m[1]:'تم التعرف على PS4 • الإصدار غير متاح'):'افتح من متصفح PS4 لعرض إصدار النظام'}}var PAGE_FILES={home:'index.html',status:'status.html',offline:'offline.html',error:'error.html',sources:'source-menu.html',about:'about.html','404':'404.html'};function action(h,label,secondary){return '<a class="action'+(secondary?' secondary':'')+'" href="'+(PAGE_FILES[h]||'index.html')+'">'+label+'</a>'}function box(title,body){return '<div class="plaque"><strong>'+title+'</strong><small>'+body+'</small></div>'}var pages={status:['CHAPTER IV / THE CASTLE','نهاية الرحلة','وصلت الشخصية إلى القلعة. هذه نهاية العرض السينمائي فقط.'],offline:['MOONLIGHT / LOCAL WORLD','العالم دون إنترنت','حالة الاتصال والتخزين المحلي للواجهة.'],error:['THE LOST PASSAGE / ERROR','تعذر إكمال التحميل','يمكن إعادة فتح العالم أو التحقق من اتصال الإنترنت.'],sources:['THE ARCHIVE / SOURCES','المصادر','الرسومات البرمجية والموسيقى الأصلية لهذا المشروع مستوحاة من ألعاب المنصات الكلاسيكية.'],about:['THE ARCHIVE / CREDITS','الهوية والحقوق','GODA WORLD — تجربة سينمائية شخصية بتوقيع Mohamed Gouda.'],'404':['THE HIDDEN PATH / 404','الطريق غير موجود','الرابط الذي فتحته غير متاح داخل هذا العالم.']};function render(){var d=device(),p=pages[scene],screen=$('screen');$('world').className='world'+((scene==='about'||scene==='sources')?' legal':'');$('intro').className='intro'+(scene==='home'?'':' hidden');$('chapter').className='chapter'+(scene==='home'?'':' hidden');screen.className='screen'+(scene==='home'?' hidden':'');$('device-status').textContent=d.text;if(scene==='home'){screen.innerHTML='';doc.title='GODA WORLD — The Golden Kingdom';return}var content='<div class="tag">'+p[0]+'</div><h1>'+p[1]+'</h1><p>'+p[2]+'</p>';if(scene==='status'){content+=box('<span class="statuslight"></span>'+d.text,'معلومات مقروءة من المتصفح؛ لا تتضمن تأكيدًا لأي تعديل أو إجراء على الجهاز.')+action('home','إعادة العرض');}else if(scene==='offline'){content+=box(navigator.onLine?'الاتصال متاح وفق المتصفح':'المتصفح يبلغ عن عدم الاتصال','<span id="offline-state">جارٍ تجهيز التخزين المحلي...</span><br><span id="offline-audio"></span>')+action('home','العودة للعالم');}else if(scene==='error'){content+=box('لم تكتمل العملية','هذه صفحة حالة للمعاينة. في الموقع الفعلي ترتبط بمصدر الخطأ الحقيقي.')+action('home','إعادة المحاولة')+action('offline','حالة الاتصال',true);}else if(scene==='sources'){content+=box('مكتبة العالم','لا يحتوي هذا التصميم على ROM أو محركات تعديل أو ملفات ألعاب أصلية. الصوت من حزمة GODA WORLD المرفقة.')+ '<div class="detail"><div><b>VISUALS</b>مشاهد Pixel Art مرسومة برمجيًا</div><div><b>AUDIO</b>موسيقى 8-bit أصلية حسب تقرير الحزمة</div></div>'+action('about','الحقوق')+action('home','الرئيسية',true);}else if(scene==='about'){content+=box('Mohamed Gouda • 2026','علامات Atari وMario وPlayStation محفوظة لأصحابها. المشروع مستقل وليس منتجًا رسميًا من Atari أو Nintendo أو Sony.')+'<div class="detail"><div><b>EDITION</b>THE GOLDEN KINGDOM</div><div><b>DESIGN</b>Retro cinematic reference</div></div>'+action('home','العودة للعالم');}else{content+=box('404 • NOT FOUND','لم يتم العثور على الصفحة المطلوبة.')+action('home','العودة للبداية');}screen.innerHTML=content;doc.title='GODA WORLD — '+p[1]}
+function init(){var p=window.GODA_PAGE||'home';scene=(p==='home'||pages[p])?p:'404';elapsed=0;scroll=0;coinHit={};prevJump=0;prevScroll=0;render();if(reduced)paint()}function fit(){var w=$('world').clientWidth,h=$('world').clientHeight;portrait=w/h<1.15;W=portrait?Math.max(270,Math.round(360*w/h)):640;H=360;c.width=W;c.height=H;g.imageSmoothingEnabled=false;paint()}var coinHit={},prevJump=0,prevScroll=0;
+function sfxTick(){try{if(!window.GodaAudio)return;var hx=W*.37,wx=scroll+hx,i,x,jump=0;
+for(i=0;i<27;i++){x=120+i*102;if((x-prevScroll)>hx&&(x-scroll)<=hx&&!coinHit[i]){coinHit[i]=1;GodaAudio.sfx('coin');}}
+var px=[440,810,1210,1650,2100,2490];for(i=0;i<px.length;i++){var d=wx-px[i];if(d>-75&&d<70){var q=(d+75)/145;jump=88*4*q*(1-q);}}
+if(prevJump===0&&jump>0)GodaAudio.sfx('jump');prevJump=jump;prevScroll=scroll;}catch(e){}}
+function tick(now){if(!last)last=now;var dt=Math.min(.05,(now-last)/1000);last=now;if(!doc.hidden&&!reduced){t+=dt;if(scene==='home'){elapsed+=dt;scroll=Math.min(2645,elapsed/30*2645);var names=['CHAPTER I — GREEN VALLEY','CHAPTER II — THE HIGHLANDS','CHAPTER III — GOLDEN ROAD','CHAPTER IV — THE CASTLE'];var desc=['THE ADVENTURE BEGINS','BEYOND THE HORIZON','A KINGDOM OF MEMORIES','THE JOURNEY ENDS'];var k=Math.min(3,Math.floor(elapsed/7.5));$('chaptername').textContent=names[k];$('chapterdesc').textContent=desc[k];$('journey').style.width=Math.min(100,elapsed/30*100)+'%';sfxTick();if(elapsed>=31.2){location.href='status.html'}}paint()}requestAnimationFrame(tick)}$('audio-volume-toggle').onclick=function(){$('audio-controls').className=$('audio-controls').className==='audio open'?'audio':'audio open'};window.addEventListener('resize',fit);window.addEventListener('online',render);window.addEventListener('offline',render);init();fit();requestAnimationFrame(tick);if(reduced&&scene==='home'){setTimeout(function(){if(scene==='home')location.href='status.html'},1600)}
+/* ---------- offline storage report (real service-worker state) ---------- */
+var cacheEl=document.getElementById('offline-state'),audioCacheEl=document.getElementById('offline-audio');
+function showCache(s,a){if(cacheEl)cacheEl.textContent=s;if(audioCacheEl)audioCacheEl.textContent=a||'';}
+function cacheReport(){
+  if(!navigator.serviceWorker.controller){showCache('جارٍ تجهيز نسخة الواجهة؛ لا تفصل الإنترنت بعد.');return;}
+  var channel=new MessageChannel(),timer=setTimeout(function(){showCache('لم يتأكد اكتمال التخزين؛ أعد المحاولة.');},5000);
+  channel.port1.onmessage=function(e){clearTimeout(timer);var d=e.data||{};
+    showCache(d.uiReady?'تم تخزين جميع موارد الواجهة':'لم يكتمل تخزين موارد الواجهة',d.audioReady?'تم تخزين ملفات الصوت':'ملفات الصوت غير مخزنة أو غير مرفقة.');};
+  navigator.serviceWorker.controller.postMessage({type:'GODA_CACHE_STATUS'},[channel.port2]);
+}
+if('serviceWorker' in navigator&&typeof MessageChannel!=='undefined'&&/^https?:$/.test(location.protocol)){
+  showCache('جارٍ تجهيز التخزين المحلي...');
+  navigator.serviceWorker.addEventListener('controllerchange',cacheReport);
+  navigator.serviceWorker.register('./sw.js').then(function(reg){if(reg.active)cacheReport();return navigator.serviceWorker.ready;}).then(cacheReport,function(){showCache('تعذر تجهيز التخزين المحلي؛ الأوفلاين غير مضمون.');});
+}else{showCache('هذا المتصفح لا يتيح تخزين الواجهة بشكل مضمون.');}
 
-  /* ---------- device info (real status only — never a success claim) ---------- */
-  var fw = document.getElementById('firmware'), st = document.getElementById('device-status');
-  var fin = document.getElementById('final-status');
-  var u = navigator.userAgent || '', m = u.match(/PlayStation\s*4(?:[\s\/]+)(\d{1,2}\.\d{1,2})(?![\d.])/i);
-  var isPS4 = /PlayStation\s*4/i.test(u);
-  var statusText = m ? 'جهاز PS4 — الإصدار ' + m[1] : isPS4 ? 'جهاز PS4 — الإصدار غير معلن' : 'افتح من متصفح PS4 لعرض إصدار النظام';
-  if (fw) fw.textContent = m ? m[1] : '--.--';
-  if (st) st.textContent = statusText;
-  if (fin) fin.textContent = statusText;
-  if (scene === 'castle') {
-    /* final-screen sound: win when a PS4 firmware was really detected,
-       a plain confirm otherwise. Reaching the castle proves nothing. */
-    setTimeout(function () {
-      try { if (window.GodaAudio) GodaAudio.sfx(m ? 'win' : 'confirm'); } catch (e) {}
-    }, 900);
-  }
-  var net = document.getElementById('network');
-  function connection() { if (net) net.textContent = navigator.onLine === false ? 'OFFLINE' : 'ONLINE'; }
-  connection();
-  window.addEventListener('online', connection);
-  window.addEventListener('offline', connection);
-
-  /* ---------- offline storage report ---------- */
-  var cache = document.getElementById('offline-state'), audioCache = document.getElementById('offline-audio');
-  function show(s, a) { if (cache) cache.textContent = s; if (audioCache) audioCache.textContent = a || ''; }
-  function report() {
-    if (!navigator.serviceWorker.controller) { show('جارٍ تجهيز نسخة الواجهة؛ لا تفصل الإنترنت بعد.'); return; }
-    var channel = new MessageChannel(), timer = setTimeout(function () { show('لم يتأكد اكتمال التخزين؛ أعد المحاولة.'); }, 5000);
-    channel.port1.onmessage = function (e) {
-      clearTimeout(timer);
-      var d = e.data || {};
-      show(d.uiReady ? 'تم تخزين جميع موارد الواجهة' : 'لم يكتمل تخزين موارد الواجهة', d.audioReady ? 'تم تخزين ملفات الصوت' : 'ملفات الصوت غير مخزنة أو غير مرفقة.');
-    };
-    navigator.serviceWorker.controller.postMessage({ type: 'GODA_CACHE_STATUS' }, [channel.port2]);
-  }
-  if ('serviceWorker' in navigator && typeof MessageChannel !== 'undefined' && /^https?:$/.test(location.protocol)) {
-    show('جارٍ تجهيز التخزين المحلي...');
-    navigator.serviceWorker.addEventListener('controllerchange', report);
-    navigator.serviceWorker.register('./sw.js').then(function (reg) { if (reg.active) report(); return navigator.serviceWorker.ready; }).then(report, function () { show('تعذر تجهيز التخزين المحلي؛ الأوفلاين غير مضمون.'); });
-  } else {
-    show('هذا المتصفح لا يتيح تخزين الواجهة بشكل مضمون.');
-  }
-
-  window.GodaWorld = {
-    scene: scene,
-    setLoadProgress: function (p) { loadP = Math.max(0, Math.min(1, p || 0)); if (scene === 'loading') paint(); }
-  };
+/* ---------- final-screen sound: win when a PS4 firmware was really
+   detected, a plain confirm otherwise. Reaching the castle proves
+   nothing about the device. ---------- */
+if(scene==='status'){
+  setTimeout(function(){try{var d=device();if(window.GodaAudio)GodaAudio.sfx(d.fw?'win':'confirm');}catch(e){}},900);
+}
+window.GodaWorld={scene:scene};
 })();
