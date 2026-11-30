@@ -1,4 +1,10 @@
-/* GODA WORLD — The Egyptian Kingdom v5.1.0 (NEXT GENERATION 2026).
+/* GODA WORLD — The Egyptian Kingdom v5.2.0 (FUNCTION FIRST).
+ * v5.2.0: FUNCTION FIRST — this project is a cinematic interface with
+ * device-version detection, NOT a game and NOT a host. Status is shown
+ * as soon as it is available (never gated behind the 30s cinematic);
+ * a real PS4 browser starts in the COMPAT lightweight mode; world
+ * images load lazily (current + next only); no 'win' sound for mere
+ * detection — reaching Aswan proves nothing about the device.
  * Seven pre-rendered 2.5D Egyptian worlds (Pyramids of Giza / Cairo
  * Citadel / Bibliotheca Alexandrina / Qaitbay Citadel / Cairo Tower /
  * Abu Simbel / Aswan), the developed 3D hero from the owner's update
@@ -66,9 +72,15 @@ function worldK(e){return e<6?0:(e<10?1:(e<14?2:(e<18?3:(e<22?4:(e<26?5:6)))))}
 function blendF(e){for(var i=1;i<7;i++){var b=BOUNDS[i];if(e>=b-1.2&&e<b)return smooth((e-(b-1.2))/1.2)}return 0}
 function blendFrom(e){for(var i=1;i<7;i++){var b=BOUNDS[i];if(e>=b-1.2&&e<b)return i-1}return -1}
 
-/* ---------- pre-rendered world images + hero sprites ---------- */
+/* ---------- pre-rendered world images + hero sprites ----------
+   v5.2.0 FUNCTION FIRST: lazy-load — only the current world is loaded
+   at startup, the next world preloads while the current one plays.
+   The old PS4 WebKit decodes 7 large JPEGs up front otherwise.
+   A world whose image has not arrived yet falls back to the vector
+   scene (drawWorld already handles a missing image). ---------- */
 var imgs=[];
-(function(){for(var i=0;i<7;i++){var im=new Image();im._ok=false;im.onload=function(){this._ok=true};im.onerror=function(){this._ok=false};im.src=WORLDS[i].img;imgs.push(im);}})();
+function loadWorld(i){if(i<0||i>6||imgs[i])return;var im=new Image();im._ok=false;im.onload=function(){this._ok=true};im.onerror=function(){this._ok=false};im.src=WORLDS[i].img;imgs[i]=im;}
+loadWorld(0);
 var HERO={};
 (function(){
   var names=['idle','run','jump','victory'];
@@ -106,8 +118,13 @@ function applyConfig(cfg){
   }catch(e){}
 })();
 
-/* ---------- adaptive quality (auto, no selection screen) ---------- */
-var quality='balanced',frames=0,fpsT0=nowMs(),evaluated=0;
+/* ---------- adaptive quality (auto, no selection screen) ----------
+   v5.2.0 FUNCTION FIRST: a real PS4 browser starts in COMPAT (the
+   lightweight mode) — its old WebKit cannot carry ULTRA particles +
+   lighting + a full repaint every frame. It upgrades only if the
+   hardware proves fast (fps>=50 for two windows). ---------- */
+function isPS4(){try{return /PlayStation 4/i.test(navigator.userAgent||'')}catch(e){return false}}
+var quality=isPS4()?'compat':'balanced',frames=0,fpsT0=nowMs(),evaluated=0;
 function fpsTick(now){
   frames++;var dt=(now-fpsT0)/1000;
   if(dt>=3){var fps=frames/dt;frames=0;fpsT0=now;evaluated++;
@@ -321,10 +338,12 @@ function jumpYAt(heroWorld,k){
 }
 
 /* ---------- paint ---------- */
-var coinHit={},prevJump=0,prevHeroWorld=0,prevK=-1,arrived=false;
+var coinHit={},prevJump=0,prevHeroWorld=0,prevK=-1,arrived=false,paints=0;
 function paint(){
+  paints++;
   var t=ambT(),e=scene==='home'?(reduced?30:elapsed()):0;
   var k=scene==='home'?worldK(e):(scene==='status'?6:(scene==='offline'?0:(scene==='error'?3:(scene==='about'?4:(scene==='sources'?2:5)))));
+  loadWorld(k);if(scene==='home')loadWorld(k+1);
   var gy=Math.round(H*GROUND);
   g.clearRect(0,0,W,H);
   g.save();
@@ -378,7 +397,7 @@ var PAGE_FILES={home:'index.html',status:'status.html',offline:'offline.html',er
 function action(h,label,secondary){return '<a class="action'+(secondary?' secondary':'')+'" href="'+(PAGE_FILES[h]||'index.html')+'">'+label+'</a>'}
 function box(title,body){return '<div class="plaque"><strong>'+title+'</strong><small>'+body+'</small></div>'}
 var pages={status:['CHAPTER VII / ASWAN','نهاية الرحلة','وصلت الشخصية إلى أسوان. هذه نهاية العرض السينمائي فقط.'],offline:['NIGHT / PYRAMIDS','العالم دون إنترنت','حالة الاتصال والتخزين المحلي للواجهة.'],error:['THE LOST PASSAGE / ERROR','تعذر إكمال التحميل','يمكن إعادة فتح العالم أو التحقق من اتصال الإنترنت.'],sources:['THE ARCHIVE / SOURCES','المصادر','العوالم المصرية السبع والشخصية من الحزمة المرجعية المرفقة لهذا التحديث.'],about:['THE ARCHIVE / CREDITS','الهوية والحقوق','GODA WORLD — تجربة سينمائية شخصية بتوقيع Mohamed Gouda.'],'404':['THE HIDDEN PATH / 404','الطريق غير موجود','الرابط الذي فتحته غير متاح داخل هذا العالم.']};
-function render(){var d=device(),p=pages[scene],screen=$('screen');$('world').className='world'+((scene==='about'||scene==='sources')?' legal':'');$('intro').className='intro'+(scene==='home'?'':' hidden');$('chapter').className='chapter'+(scene==='home'?'':' hidden');screen.className='screen'+(scene==='home'?' hidden':'');$('device-status').textContent=d.text;if(scene==='home'){screen.innerHTML='';doc.title='GODA WORLD — The Egyptian Kingdom';return}var content='<div class="tag">'+p[0]+'</div><h1>'+p[1]+'</h1><p>'+p[2]+'</p>';if(scene==='status'){content+=box('<span class="statuslight"></span>'+d.text,'معلومات مقروءة من المتصفح؛ لا تتضمن تأكيدًا لأي تعديل أو إجراء على الجهاز.')+action('home','إعادة العرض');}else if(scene==='offline'){content+=box(navigator.onLine?'الاتصال متاح وفق المتصفح':'المتصفح يبلغ عن عدم الاتصال','<span id="offline-state">جارٍ تجهيز التخزين المحلي...</span><br><span id="offline-audio"></span>')+action('home','العودة للعالم');}else if(scene==='error'){content+=box('لم تكتمل العملية','هذه صفحة حالة للمعاينة. في الموقع الفعلي ترتبط بمصدر الخطأ الحقيقي.')+action('home','إعادة المحاولة')+action('offline','حالة الاتصال',true);}else if(scene==='sources'){content+=box('مكتبة العالم','لا يحتوي هذا التصميم على ROM أو محركات تعديل أو ملفات ألعاب أصلية. الصوت من حزمة GODA WORLD المرفقة.')+'<div class="detail"><div><b>VISUALS</b>٧ عوالم مصرية مرسومة مسبقًا + شخصية بطل 3D</div><div><b>AUDIO</b>موسيقى Retro Orchestral أصلية (كما في V5.0)</div></div>'+action('about','الحقوق')+action('home','الرئيسية',true);}else if(scene==='about'){content+='<img class="hero-shot" src="assets/hero/hero-portrait.png" alt="Goda — the Egyptian hero">'+box('Mohamed Gouda • 2026','علامات Atari وMario وPlayStation محفوظة لأصحابها. المشروع مستقل وليس منتجًا رسميًا من Atari أو Nintendo أو Sony.')+'<div class="detail"><div><b>EDITION</b>THE EGYPTIAN KINGDOM — NEXT GENERATION 2026</div><div><b>DESIGN</b>Modern 2.5D Egyptian cinematic</div></div>'+action('home','العودة للعالم');}else{content+=box('404 • NOT FOUND','لم يتم العثور على الصفحة المطلوبة.')+action('home','العودة للبداية');}screen.innerHTML=content;doc.title='GODA WORLD — '+p[1]}
+function render(){var d=device(),p=pages[scene],screen=$('screen');$('world').className='world'+((scene==='about'||scene==='sources')?' legal':'');$('intro').className='intro'+(scene==='home'?'':' hidden');$('chapter').className='chapter'+(scene==='home'?'':' hidden');screen.className='screen'+(scene==='home'?' hidden':'');$('device-status').textContent=d.text;var fd=$('final-device');if(fd)fd.textContent=d.text;if(scene==='home'){screen.innerHTML='';doc.title='GODA WORLD — The Egyptian Kingdom';return}var content='<div class="tag">'+p[0]+'</div><h1>'+p[1]+'</h1><p>'+p[2]+'</p>';if(scene==='status'){content+=box('<span class="statuslight"></span>'+d.text,'معلومات مقروءة من المتصفح؛ لا تتضمن تأكيدًا لأي تعديل أو إجراء على الجهاز.')+action('home','إعادة العرض');}else if(scene==='offline'){content+=box(navigator.onLine?'الاتصال متاح وفق المتصفح':'المتصفح يبلغ عن عدم الاتصال','<span id="offline-state">جارٍ تجهيز التخزين المحلي...</span><br><span id="offline-audio"></span>')+action('home','العودة للعالم');}else if(scene==='error'){content+=box('لم تكتمل العملية','هذه صفحة حالة للمعاينة. في الموقع الفعلي ترتبط بمصدر الخطأ الحقيقي.')+action('home','إعادة المحاولة')+action('offline','حالة الاتصال',true);}else if(scene==='sources'){content+=box('مكتبة العالم','لا يحتوي هذا التصميم على ROM أو محركات تعديل أو ملفات ألعاب أصلية. الصوت من حزمة GODA WORLD المرفقة.')+'<div class="detail"><div><b>VISUALS</b>٧ عوالم مصرية مرسومة مسبقًا + شخصية بطل 3D</div><div><b>AUDIO</b>موسيقى Retro Orchestral أصلية (كما في V5.0)</div></div>'+action('about','الحقوق')+action('home','الرئيسية',true);}else if(scene==='about'){content+='<img class="hero-shot" src="assets/hero/hero-portrait.png" alt="Goda — the Egyptian hero">'+box('Mohamed Gouda • 2026','علامات Atari وMario وPlayStation محفوظة لأصحابها. المشروع مستقل وليس منتجًا رسميًا من Atari أو Nintendo أو Sony.')+'<div class="detail"><div><b>EDITION</b>THE EGYPTIAN KINGDOM — NEXT GENERATION 2026</div><div><b>DESIGN</b>Modern 2.5D Egyptian cinematic</div></div>'+action('home','العودة للعالم');}else{content+=box('404 • NOT FOUND','لم يتم العثور على الصفحة المطلوبة.')+action('home','العودة للبداية');}screen.innerHTML=content;doc.title='GODA WORLD — '+p[1]}
 
 /* ---------- home sync: chapters, journey, intro, final hold, SFX ---------- */
 function syncHome(e){
@@ -413,11 +432,15 @@ function syncHome(e){
 
 function init(){var p=window.GODA_PAGE||'home';scene=(p==='home'||pages[p])?p:'404';coinHit={};prevJump=0;prevHeroWorld=0;prevK=-1;arrived=false;render();if(reduced&&scene==='home'){var fs=$('final-status');if(fs){fs.className+=' show';var fd=$('final-device');if(fd)fd.textContent=device().text;}$('intro').className='intro done';$('chaptername').textContent=WORLDS[6].name;$('chapterdesc').textContent=WORLDS[6].desc;$('journey').style.width='100%';}paint()}
 function fit(){var w=$('world').clientWidth,h=$('world').clientHeight;portrait=w/h<1.15;W=portrait?Math.max(405,Math.round(540*w/h)):960;H=540;c.width=W;c.height=H;g.imageSmoothingEnabled=true;paint()}
+var paintFlip=false;
 function tick(now){
-  fpsTick(now);
   if(!reduced){
     if(scene==='home')syncHome(elapsed());
-    paint();
+    /* v5.2.0 FUNCTION FIRST: in COMPAT (the PS4 lightweight mode)
+       paint every other frame (~30fps) and count only painted
+       frames, so the quality engine measures real paint throughput,
+       not the rAF rate. */
+    if(quality!=='compat'||(paintFlip=!paintFlip)){fpsTick(now);paint();}
   }
   requestAnimationFrame(tick);
 }
@@ -444,11 +467,12 @@ if('serviceWorker' in navigator&&typeof MessageChannel!=='undefined'&&/^https?:$
   navigator.serviceWorker.register('./sw.js').then(function(reg){if(reg.active)cacheReport();return navigator.serviceWorker.ready;}).then(cacheReport,function(){showCache('تعذر تجهيز التخزين المحلي؛ الأوفلاين غير مضمون.');});
 }else{showCache('هذا المتصفح لا يتيح تخزين الواجهة بشكل مضمون.');}
 
-/* ---------- final-screen sound: win when a PS4 firmware was really
-   detected, a plain confirm otherwise. Reaching Aswan proves
-   nothing about the device. ---------- */
+/* ---------- status-page sound (v5.2.0 FUNCTION FIRST): a plain
+   confirm only. Detecting a firmware version is not a success and
+   never earned a 'win' sound — reaching Aswan proves nothing
+   about the device. ---------- */
 if(scene==='status'){
-  setTimeout(function(){try{var d=device();if(window.GodaAudio)GodaAudio.sfx(d.fw?'win':'confirm');}catch(e){}},900);
+  setTimeout(function(){try{if(window.GodaAudio)GodaAudio.sfx('confirm');}catch(e){}},900);
 }
-window.GodaWorld={scene:scene,elapsed:elapsed,world:function(){return worldK(elapsed())},quality:function(){return quality},images:imgs,hero:HERO};
+window.GodaWorld={scene:scene,elapsed:elapsed,world:function(){return worldK(elapsed())},quality:function(){return quality},images:imgs,hero:HERO,paints:function(){return paints}};
 })();
