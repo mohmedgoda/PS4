@@ -1,4 +1,7 @@
-/* GODA WORLD — Mario audio system v4.0.0 (owner decisions 2026-11-29).
+/* GODA WORLD — Mario audio system v5.0.0 (owner decisions 2026-11-29).
+ * v5.0.0: new Retro Orchestral + Chiptune music loop (32s arc, original),
+ * + transition/arrival SFX. Everything else unchanged (lease, prefs,
+ * autoplay, SFX, glyph-only music button).
  * v4.0.0: music button is glyph-only (♪ / ❚❚) to match the Golden Kingdom
  * audio control; everything else unchanged (lease, prefs, autoplay, SFX).
  * v2.2.0: + select/confirm menu SFX, SFX on/off setting.
@@ -64,7 +67,7 @@
     return a;
   }
   var music = makeAudio('assets/audio/music.mp3', true, 'goda-music');
-  var sfxNames = ['jump', 'coin', 'stomp', 'win', 'lose', 'load', 'select', 'confirm'];
+  var sfxNames = ['jump', 'coin', 'stomp', 'win', 'lose', 'load', 'select', 'confirm', 'transition', 'arrival'];
   var sfxEls = {};
   (function () {
     var i;
