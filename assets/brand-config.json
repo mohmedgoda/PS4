@@ -155,5 +155,7 @@
    "particle": "petal",
    "theme": "nubian"
   }
- ]
+ ],
+ "version": "5.2.0",
+ "functionFirst": "FUNCTION FIRST: GODA WORLD is a cinematic interface with device-version detection (read from the browser user agent), NOT a game and NOT a PS4 host. It performs no device operation: no exploit engine, no payload, no GoldHEN, no activation. Status is shown as soon as it is available; reaching Aswan proves nothing about the device."
 }
