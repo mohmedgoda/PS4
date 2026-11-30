@@ -2,7 +2,7 @@
  "animationIntensity": "medium",
  "assetLicenseMetadata": {
   "backgrounds": "Seven Egyptian world images from the owner-supplied update pack (concept art produced for this project); the Bibliotheca sky watermark was healed; no protected game assets copied.",
-  "hero": "3D hero extracted from the owner-supplied reference sheet; original character design, not a copy of any protected character.",
+  "hero": "Pharaoh hero from the owner-supplied V2 pack (GODA_WORLD_PHARAOH_V2_MUSE_LIGHT, 2026-11-30) — transparent PNGs, 6 poses + portrait; original character design, not a copy of any protected character.",
   "music": "Original Retro Orchestral + Chiptune composition synthesized for this project; no Nintendo or other commercial melodies.",
   "recitation": "No Quran recitation in GODA WORLD; the recitation stays in MOHANDSCO only.",
   "trademarks": "ATARI, Mario, PlayStation names belong to their owners. GODA WORLD is an independent personal project, not affiliated with Atari, Nintendo or Sony."
@@ -40,18 +40,22 @@
  "characterAssets": {
   "files": [
    "assets/hero/hero-idle.png",
-   "assets/hero/hero-run.png",
+   "assets/hero/hero-run1.png",
+   "assets/hero/hero-run2.png",
    "assets/hero/hero-jump.png",
-   "assets/hero/hero-victory.png",
+   "assets/hero/hero-land.png",
+   "assets/hero/hero-celebrate.png",
    "assets/hero/hero-portrait.png"
   ],
-  "hero": "developed 3D Egyptian hero, extracted from the owner's reference sheet 08_goda_world_hero_3d_reference.png (red cap + brass goggles, red scarf, blue clothes, Egyptian ornaments, gold accessories)",
+  "hero": "pharaoh hero from the owner's V2 pack (blue/gold nemes headdress with uraeus, red cape with ankh, broad collar, gold armlets, white shendyt, gold greaves and sandals)",
   "portrait": "assets/hero/hero-portrait.png",
   "poses": [
    "idle",
-   "run",
+   "run1",
+   "run2",
    "jump",
-   "victory"
+   "land",
+   "celebrate"
   ]
  },
  "contactInformation": null,
@@ -156,6 +160,6 @@
    "theme": "nubian"
   }
  ],
- "version": "5.2.0",
- "functionFirst": "FUNCTION FIRST: GODA WORLD is a cinematic interface with device-version detection (read from the browser user agent), NOT a game and NOT a PS4 host. It performs no device operation: no exploit engine, no payload, no GoldHEN, no activation. Status is shown as soon as it is available; reaching Aswan proves nothing about the device."
+ "version": "5.3.0",
+ "functionFirst": "FUNCTION FIRST: GODA WORLD is a cinematic interface with device-version detection (read from the browser user agent), NOT a game and NOT a PS4 host. It performs no device operation: no exploit engine, no payload, no GoldHEN, no activation. Status is shown as soon as it is available; reaching Aswan proves nothing about the device. The status page shows a functions-status panel: live status for the available functions (device detection, offline cache, audio) and GoldHEN / activation recorded as NOT AVAILABLE."
 }

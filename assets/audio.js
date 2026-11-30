@@ -1,6 +1,8 @@
-/* GODA WORLD — Mario audio system v5.2.0 (owner decisions 2026-11-29).
- * v5.2.0 FUNCTION FIRST: no logic change; the status page no longer
- * plays a 'win' sound for mere firmware detection (world.js).
+/* GODA WORLD — Mario audio system v5.3.0 (owner decisions 2026-11-29).
+ * v5.3.0 PHARAOH EDITION: no logic change; the pharaoh hero is a
+ * visual-only update (world.js), the audio system is unchanged.
+ * (v5.2.0: the status page no longer plays a 'win' sound for mere
+ * firmware detection — that fix lives in world.js, not here.)
  * v5.0.0: new Retro Orchestral + Chiptune music loop (32s arc, original),
  * + transition/arrival SFX. Everything else unchanged (lease, prefs,
  * autoplay, SFX, glyph-only music button).

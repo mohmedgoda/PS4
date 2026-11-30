@@ -1,16 +1,22 @@
-/* GODA WORLD — The Egyptian Kingdom v5.2.0 (FUNCTION FIRST).
- * v5.2.0: FUNCTION FIRST — this project is a cinematic interface with
- * device-version detection, NOT a game and NOT a host. Status is shown
- * as soon as it is available (never gated behind the 30s cinematic);
- * a real PS4 browser starts in the COMPAT lightweight mode; world
- * images load lazily (current + next only); no 'win' sound for mere
- * detection — reaching Aswan proves nothing about the device.
+/* GODA WORLD — The Egyptian Kingdom v5.3.0 (PHARAOH EDITION).
+ * v5.3.0: PHARAOH EDITION — the new pharaoh hero from the owner's V2
+ * pack (transparent PNGs, 6 poses: IDLE / RUN1 / RUN2 / JUMP / LAND /
+ * CELEBRATE + portrait). The run is now a REAL 2-frame cycle (the
+ * frames swap exactly at the foot-strike of the bob); LAND and
+ * CELEBRATE are real sprites, not squashed stand-ins. The 7 worlds
+ * are UNCHANGED — the V2 pack's world images are pixel-identical to
+ * the v5.1 masters (mean abs diff 0.62-0.81/255, JPEG noise only).
+ * FUNCTION LOCK (§02): the status page now shows a functions-status
+ * panel — live status for the available functions, and GoldHEN /
+ * activation recorded clearly as NOT AVAILABLE (never present in
+ * this project). FUNCTION FIRST from v5.2.0 is preserved: status
+ * shown at load, PS4 starts in COMPAT, lazy world loading, no 'win'
+ * sound for mere detection.
  * Seven pre-rendered 2.5D Egyptian worlds (Pyramids of Giza / Cairo
  * Citadel / Bibliotheca Alexandrina / Qaitbay Citadel / Cairo Tower /
- * Abu Simbel / Aswan), the developed 3D hero from the owner's update
- * pack (extracted IDLE / RUN / JUMP / VICTORY sprites + portrait),
- * a cinematic camera (gentle zoom + slow drift) and a wall-clock
- * timeline (~30s) that is a pure function of elapsed visible time.
+ * Abu Simbel / Aswan), a cinematic camera (gentle zoom + slow drift)
+ * and a wall-clock timeline (~30s) that is a pure function of
+ * elapsed visible time.
  *
  * TIMELINE (7 worlds in ~30s): intro 0-2s, then 7 worlds x 4s
  * (2-6, 6-10, 10-14, 14-18, 18-22, 22-26, 26-30), final hold at 30s.
@@ -83,7 +89,7 @@ function loadWorld(i){if(i<0||i>6||imgs[i])return;var im=new Image();im._ok=fals
 loadWorld(0);
 var HERO={};
 (function(){
-  var names=['idle','run','jump','victory'];
+  var names=['idle','run1','run2','jump','land','celebrate'];
   for(var i=0;i<names.length;i++){
     (function(n){
       var im=new Image();im._ok=false;
@@ -210,11 +216,13 @@ function lighting(k,t){
   g.restore();
 }
 
-/* ---------- hero: the developed 3D hero, extracted from the owner's
-   reference sheet (IDLE / RUN / JUMP / VICTORY). Local origin = feet
-   centre. The run sprite is one mid-stride frame; the run is sold by
-   the bob, the scrolling world and the dust. A compact code-drawn
-   figure is the fallback only when no sprite has loaded yet. ---------- */
+/* ---------- hero: the pharaoh hero (V2 pack, transparent PNGs:
+   IDLE / RUN1 / RUN2 / JUMP / LAND / CELEBRATE). Local origin = feet
+   centre. The run is a real 2-frame cycle — the frames swap exactly
+   at the foot-strike (the bob minimum, where sin(ph*2) crosses 0),
+   so the leading leg changes with each step. LAND and CELEBRATE are
+   real sprites (no squash stand-in). A compact code-drawn figure is
+   the fallback only when no sprite has loaded yet. ---------- */
 function star5(x,y,r,k){
   g.fillStyle=k;g.beginPath();
   for(var i=0;i<10;i++){var a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*0.45:r;
@@ -236,15 +244,17 @@ function spriteHero(x,feetY,pose,ph,t,jumpY){
   var gy=Math.round(H*GROUND);
   var sh=clamp(1-jumpY/260,0.35,1);
   ell(x+4,gy+4,36*sh,5,'rgba(20,32,20,0.32)');
-  var im=HERO[pose]&&HERO[pose]._ok?HERO[pose]:(HERO.idle&&HERO.idle._ok?HERO.idle:null);
+  var key=pose;
+  if(pose==='run')key=Math.sin(ph*2)>=0?'run1':'run2';
+  var im=HERO[key]&&HERO[key]._ok?HERO[key]:(HERO.idle&&HERO.idle._ok?HERO.idle:null);
   if(!im){fallbackHero(x,feetY);return;}
   var targetH=110,targetW=targetH*im.naturalWidth/im.naturalHeight;
   var bob=0,tilt=0,squash=1;
   if(pose==='idle'){bob=Math.sin(t*2)*2;squash=1+0.02*Math.sin(t*2);}
   else if(pose==='run'){bob=Math.abs(Math.sin(ph*2))*3-1.5;tilt=0.05;}
   else if(pose==='jump'){tilt=-0.07;}
-  else if(pose==='land'){squash=0.88;}
-  else if(pose==='victory'){bob=Math.sin(t*3)*2;squash=1+0.03*Math.sin(t*3);}
+  else if(pose==='land'){/* real land sprite, already crouched */}
+  else if(pose==='celebrate'){bob=Math.sin(t*3)*2;squash=1+0.03*Math.sin(t*3);}
   g.save();
   g.translate(Math.round(x),Math.round(feetY+bob));
   g.rotate(tilt);
@@ -327,7 +337,7 @@ function dist(e){
   return RUN*26.5;
 }
 function heroScreenX(e){return W*(0.35+0.25*smooth((e-26)/4))}
-function heroPose(e){return e<2?'idle':(e<30?'run':'victory')}
+function heroPose(e){return e<2?'idle':(e<30?'run':'celebrate')}
 function jumpYAt(heroWorld,k){
   var j=0;
   for(var i=0;i<OBSTACLES[k].length;i++){
@@ -383,7 +393,7 @@ function paint(){
     if(parts.length<target)spawnParticle(WORLDS[k].particle,rand(parts.length+13)*W,rand(parts.length+41)*H*0.6);
   }else{
     var sx=scene==='status'?W*0.60:W*0.63;
-    spriteHero(sx,gy,scene==='status'?'victory':'idle',0,t,0);
+    spriteHero(sx,gy,scene==='status'?'celebrate':'idle',0,t,0);
     if(parts.length<10)spawnParticle(WORLDS[k].particle,rand(parts.length+13)*W,rand(parts.length+41)*H*0.6);
   }
   lighting(k,t);
@@ -397,7 +407,7 @@ var PAGE_FILES={home:'index.html',status:'status.html',offline:'offline.html',er
 function action(h,label,secondary){return '<a class="action'+(secondary?' secondary':'')+'" href="'+(PAGE_FILES[h]||'index.html')+'">'+label+'</a>'}
 function box(title,body){return '<div class="plaque"><strong>'+title+'</strong><small>'+body+'</small></div>'}
 var pages={status:['CHAPTER VII / ASWAN','نهاية الرحلة','وصلت الشخصية إلى أسوان. هذه نهاية العرض السينمائي فقط.'],offline:['NIGHT / PYRAMIDS','العالم دون إنترنت','حالة الاتصال والتخزين المحلي للواجهة.'],error:['THE LOST PASSAGE / ERROR','تعذر إكمال التحميل','يمكن إعادة فتح العالم أو التحقق من اتصال الإنترنت.'],sources:['THE ARCHIVE / SOURCES','المصادر','العوالم المصرية السبع والشخصية من الحزمة المرجعية المرفقة لهذا التحديث.'],about:['THE ARCHIVE / CREDITS','الهوية والحقوق','GODA WORLD — تجربة سينمائية شخصية بتوقيع Mohamed Gouda.'],'404':['THE HIDDEN PATH / 404','الطريق غير موجود','الرابط الذي فتحته غير متاح داخل هذا العالم.']};
-function render(){var d=device(),p=pages[scene],screen=$('screen');$('world').className='world'+((scene==='about'||scene==='sources')?' legal':'');$('intro').className='intro'+(scene==='home'?'':' hidden');$('chapter').className='chapter'+(scene==='home'?'':' hidden');screen.className='screen'+(scene==='home'?' hidden':'');$('device-status').textContent=d.text;var fd=$('final-device');if(fd)fd.textContent=d.text;if(scene==='home'){screen.innerHTML='';doc.title='GODA WORLD — The Egyptian Kingdom';return}var content='<div class="tag">'+p[0]+'</div><h1>'+p[1]+'</h1><p>'+p[2]+'</p>';if(scene==='status'){content+=box('<span class="statuslight"></span>'+d.text,'معلومات مقروءة من المتصفح؛ لا تتضمن تأكيدًا لأي تعديل أو إجراء على الجهاز.')+action('home','إعادة العرض');}else if(scene==='offline'){content+=box(navigator.onLine?'الاتصال متاح وفق المتصفح':'المتصفح يبلغ عن عدم الاتصال','<span id="offline-state">جارٍ تجهيز التخزين المحلي...</span><br><span id="offline-audio"></span>')+action('home','العودة للعالم');}else if(scene==='error'){content+=box('لم تكتمل العملية','هذه صفحة حالة للمعاينة. في الموقع الفعلي ترتبط بمصدر الخطأ الحقيقي.')+action('home','إعادة المحاولة')+action('offline','حالة الاتصال',true);}else if(scene==='sources'){content+=box('مكتبة العالم','لا يحتوي هذا التصميم على ROM أو محركات تعديل أو ملفات ألعاب أصلية. الصوت من حزمة GODA WORLD المرفقة.')+'<div class="detail"><div><b>VISUALS</b>٧ عوالم مصرية مرسومة مسبقًا + شخصية بطل 3D</div><div><b>AUDIO</b>موسيقى Retro Orchestral أصلية (كما في V5.0)</div></div>'+action('about','الحقوق')+action('home','الرئيسية',true);}else if(scene==='about'){content+='<img class="hero-shot" src="assets/hero/hero-portrait.png" alt="Goda — the Egyptian hero">'+box('Mohamed Gouda • 2026','علامات Atari وMario وPlayStation محفوظة لأصحابها. المشروع مستقل وليس منتجًا رسميًا من Atari أو Nintendo أو Sony.')+'<div class="detail"><div><b>EDITION</b>THE EGYPTIAN KINGDOM — NEXT GENERATION 2026</div><div><b>DESIGN</b>Modern 2.5D Egyptian cinematic</div></div>'+action('home','العودة للعالم');}else{content+=box('404 • NOT FOUND','لم يتم العثور على الصفحة المطلوبة.')+action('home','العودة للبداية');}screen.innerHTML=content;doc.title='GODA WORLD — '+p[1]}
+function render(){var d=device(),p=pages[scene],screen=$('screen');$('world').className='world'+((scene==='about'||scene==='sources')?' legal':'');$('intro').className='intro'+(scene==='home'?'':' hidden');$('chapter').className='chapter'+(scene==='home'?'':' hidden');screen.className='screen'+(scene==='home'?' hidden':'');$('device-status').textContent=d.text;var fd=$('final-device');if(fd)fd.textContent=d.text;if(scene==='home'){screen.innerHTML='';doc.title='GODA WORLD — The Egyptian Kingdom';return}var content='<div class="tag">'+p[0]+'</div><h1>'+p[1]+'</h1><p>'+p[2]+'</p>';if(scene==='status'){content+=box('<span class="statuslight"></span>'+d.text,'معلومات مقروءة من المتصفح؛ لا تتضمن تأكيدًا لأي تعديل أو إجراء على الجهاز.')+box('حالة الوظائف','<div class="detail"><div><b>التخزين المحلي</b><span id="func-cache">جارٍ التحقق…</span></div><div><b>تشغيل الصوت</b><span id="func-audio">جارٍ التحقق…</span></div><div><b>التفعيل / GoldHEN</b>غير متاح — غير موجود في هذا المشروع</div></div>')+action('home','إعادة العرض');}else if(scene==='offline'){content+=box(navigator.onLine?'الاتصال متاح وفق المتصفح':'المتصفح يبلغ عن عدم الاتصال','<span id="offline-state">جارٍ تجهيز التخزين المحلي...</span><br><span id="offline-audio"></span>')+action('home','العودة للعالم');}else if(scene==='error'){content+=box('لم تكتمل العملية','هذه صفحة حالة للمعاينة. في الموقع الفعلي ترتبط بمصدر الخطأ الحقيقي.')+action('home','إعادة المحاولة')+action('offline','حالة الاتصال',true);}else if(scene==='sources'){content+=box('مكتبة العالم','لا يحتوي هذا التصميم على ROM أو محركات تعديل أو ملفات ألعاب أصلية. الصوت من حزمة GODA WORLD المرفقة.')+'<div class="detail"><div><b>VISUALS</b>٧ عوالم مصرية مرسومة مسبقًا + شخصية بطل 3D</div><div><b>AUDIO</b>موسيقى Retro Orchestral أصلية (كما في V5.0)</div></div>'+action('about','الحقوق')+action('home','الرئيسية',true);}else if(scene==='about'){content+='<img class="hero-shot" src="assets/hero/hero-portrait.png" alt="Goda — the Egyptian hero">'+box('Mohamed Gouda • 2026','علامات Atari وMario وPlayStation محفوظة لأصحابها. المشروع مستقل وليس منتجًا رسميًا من Atari أو Nintendo أو Sony.')+'<div class="detail"><div><b>EDITION</b>THE EGYPTIAN KINGDOM — NEXT GENERATION 2026</div><div><b>DESIGN</b>Modern 2.5D Egyptian cinematic</div></div>'+action('home','العودة للعالم');}else{content+=box('404 • NOT FOUND','لم يتم العثور على الصفحة المطلوبة.')+action('home','العودة للبداية');}screen.innerHTML=content;doc.title='GODA WORLD — '+p[1]}
 
 /* ---------- home sync: chapters, journey, intro, final hold, SFX ---------- */
 function syncHome(e){
@@ -453,7 +463,7 @@ if(!reduced)requestAnimationFrame(tick);
 
 /* ---------- offline storage report (real service-worker state) ---------- */
 var cacheEl=document.getElementById('offline-state'),audioCacheEl=document.getElementById('offline-audio');
-function showCache(s,a){if(cacheEl)cacheEl.textContent=s;if(audioCacheEl)audioCacheEl.textContent=a||'';}
+function showCache(s,a){if(cacheEl)cacheEl.textContent=s;if(audioCacheEl)audioCacheEl.textContent=a||'';var fc=$('func-cache');if(fc)fc.textContent=s;}
 function cacheReport(){
   if(!navigator.serviceWorker.controller){showCache('جارٍ تجهيز نسخة الواجهة؛ لا تفصل الإنترنت بعد.');return;}
   var channel=new MessageChannel(),timer=setTimeout(function(){showCache('لم يتأكد اكتمال التخزين؛ أعد المحاولة.');},5000);
@@ -473,6 +483,10 @@ if('serviceWorker' in navigator&&typeof MessageChannel!=='undefined'&&/^https?:$
    about the device. ---------- */
 if(scene==='status'){
   setTimeout(function(){try{if(window.GodaAudio)GodaAudio.sfx('confirm');}catch(e){}},900);
+  /* v5.3.0 FUNCTION LOCK: live audio status for the functions panel
+     (status page only) — 'جاهز' means the audio system is loaded;
+     autoplay itself may still wait for the first gesture. */
+  setTimeout(function(){var fa=$('func-audio');if(!fa)return;try{fa.textContent=(document.getElementById('goda-music')&&window.GodaAudio)?'جاهز':'غير مفعّل في هذا المتصفح';}catch(e){fa.textContent='تعذّر التحقق من الصوت';}},1500);
 }
 window.GodaWorld={scene:scene,elapsed:elapsed,world:function(){return worldK(elapsed())},quality:function(){return quality},images:imgs,hero:HERO,paints:function(){return paints}};
 })();
