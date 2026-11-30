@@ -1,4 +1,4 @@
-/* GODA WORLD — Mario audio system v5.0.0 (owner decisions 2026-11-29).
+/* GODA WORLD — Mario audio system v5.1.0 (owner decisions 2026-11-29).
  * v5.0.0: new Retro Orchestral + Chiptune music loop (32s arc, original),
  * + transition/arrival SFX. Everything else unchanged (lease, prefs,
  * autoplay, SFX, glyph-only music button).
