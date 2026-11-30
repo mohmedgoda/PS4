@@ -41,3 +41,15 @@
 
 ## v4.0.0 — The Golden Kingdom (2026-11-29)
 Design source: GODA_WORLD_V4_MUSE_DESIGN.zip (reference package). Canvas-drawn Pixel Art kingdom, giant GODA WORLD wordmark, ATARI brandmark (inline SVG), chapter tracker, castle final screen, Mohamed Gouda signature, fan-project note. No menus, no HUD, no gameplay; automatic ~30s run then the castle. Audio system unchanged (original 8-bit music + SFX). DESIGN REVIEW removed from production. Cache v4.0.0: 11 UI + 9 audio = 20 files. MOHANDSCO untouched.
+
+## v5.0.0 — Next Generation 2026 (2026-11-30)
+- Visual leap V4 → V5: pre-rendered 2.5D cinematic backgrounds (4 worlds, generated for the project) replace the code-drawn Pixel Art scenes; the original code-drawn hero (red cap + brass goggles, red scarf, brown vest + gold star medallion) is bigger and clearer; Canvas 2D only, no 3D engine.
+- Four ACTUALLY different worlds: I Emerald Valley (green, morning, waterfall), II The Highlands (snow, waterfalls, fog, wooden crates), III Golden Road (amber sunset, columns, leaves), IV Royal Castle (purple-gold sunset, flags, torches, red carpet). Each has its own background JPG, ground style, particles and lighting.
+- Timing engine fix (§08): the V4 frame-count clock is gone. The journey is a pure function of ACTUAL ELAPSED VISIBLE TIME: elapsed=(now-t0-hiddenMs)/1000, hidden time excluded via visibilitychange. Verified: 30.03–30.08s across 3 runs (spread 0.04s), 30.22s under 4x CPU throttle, 60 FPS at 1080p. The 71.46%@30s and 126.8s defects are closed.
+- Final hold (spec change from V4 auto-nav): at ≥30s the intro fades out and the #final-status plaque appears on the home page (real device status + "نهاية العرض فقط" warning + actions); the hero stays in victory at the gate; NO navigation, NO auto-replay. status.html remains the standalone final-status page.
+- Audio v5.0.0: new original 32.00s Retro Orchestral + Chiptune music (16 bars, 120 BPM, square lead + triangle harmony + pad + bass + timpani) + transition (0.70s) and arrival (1.35s) SFX; all 8 previous SFX unchanged. Lease/prefs/autoplay/mute/volume logic unchanged. No recitation.
+- Adaptive quality (auto, no UI): ULTRA / BALANCED / COMPATIBILITY from real FPS (3s windows; first evaluation may set ULTRA, later only downgrades). Affects particles, rays/fog, Ken Burns only — same visual identity.
+- brand-config.json: identity config separated from the engine (brand, subtitle, signature, colors, background/character/audio assets, worlds, licenses, services []). Changing identity later needs no engine reprogramming. Contact information: null, services: [] (personal edition).
+- loading.html NOT recreated: the 0–3s intro reveal IS the loading state (spec §18 lists Loading but also forbids restoring deliberately deleted pages; v3 removed it for the same reason).
+- Cache v5.0.0: 16 UI + 11 audio = 27 files. Mobile fix: audio controls raised to bottom 17% and the chapter tracker re-centred (left 50%) on ≤700px — 0 overlap at chapters I and IV, 0 at the final hold.
+- MOHANDSCO untouched. No engines/payloads modified. No fake progress: the journey bar is cinematic progress only.
