@@ -1,41 +1,448 @@
-/* GODA WORLD — The Golden Kingdom v4.0.0.
- * Design: GODA_WORLD_V4_MUSE_DESIGN.zip (reference package, 2026-11-29).
- * The canvas scenes, DOM layout, CSS and copy are the reference design,
- * applied verbatim. Production differences only:
- * - DESIGN REVIEW menu removed (preview-only in the reference).
- * - No #hash routing: each page file sets window.GODA_PAGE; links are
- *   real page files (index/status/offline/error/about/source-menu/404).
- * - No inline <audio id="music">: audio.js owns the music + SFX system
- *   (same original 8-bit music + SFX, lease, prefs, autoplay attempt).
- * - The offline page shows the REAL service-worker cache state.
- * - Coin/jump SFX during the home run via GodaAudio (fail-safe).
- * - Final-screen sound: win only when a PS4 firmware was really detected.
- * ES5 only, safe for the old PS4 WebKit. Animation stops advancing when
- * the page is hidden; reduced motion shows a static frame and skips the
- * intro to the final screen. Reaching the castle proves nothing.
+/* GODA WORLD — The Golden Kingdom v5.0.0 (NEXT GENERATION 2026).
+ * Four pre-rendered 2.5D worlds (Emerald Valley / Highlands / Golden Road /
+ * Royal Castle), an original code-drawn adventurer hero, a cinematic camera
+ * (gentle zoom + slow drift + layered parallax ground) and a wall-clock
+ * timeline (~30s) that is a pure function of elapsed visible time.
+ *
+ * TIMING FIX (GPT Work report, §08): v4 advanced `elapsed` by capped
+ * frame deltas (dt = min(0.05, frame gap)) and froze it while the tab was
+ * hidden. At low FPS each real second advanced the show by ~0.7s (71.46%
+ * progress at second 30), and a hidden tab never advanced at all (a test
+ * ran 126.8s wall-clock without finishing). v5 fixes the real cause:
+ * elapsed = (now - t0 - hiddenMs) / 1000 — actual elapsed VISIBLE time,
+ * never capped, never accumulated. rAF only renders the frame that
+ * belongs to that elapsed time, so low FPS or a tab freeze can delay a
+ * frame but can never stretch or stall the journey. The journey always
+ * lasts ~30s of visible time; hidden time is excluded, not lost.
+ *
+ * The journey ends in a FINAL HOLD on this page (the live castle scene
+ * with the real device status), never an auto-replay. Reaching the castle
+ * proves nothing about the device. No recitation in this project.
+ * ES5 only, safe for the old PS4 WebKit.
  */
 
-(function(){'use strict';var c=document.getElementById('scenery'),g=c.getContext('2d'),W=640,H=360,scene='home',t=0,elapsed=0,last=0,scroll=0,scale=1,portrait=false,reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches,doc=document;function $(id){return doc.getElementById(id)}function R(x,y,w,h,k){g.fillStyle=k;g.fillRect(Math.floor(x),Math.floor(y),Math.ceil(w),Math.ceil(h))}function poly(p,k){g.fillStyle=k;g.beginPath();g.moveTo(p[0][0],p[0][1]);for(var i=1;i<p.length;i++)g.lineTo(p[i][0],p[i][1]);g.closePath();g.fill()}function mod(x,n){return ((x%n)+n)%n}function rand(i){var x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)}function disk(x,y,r,k){for(var i=-r;i<=r;i+=2){var w=Math.floor(Math.sqrt(r*r-i*i));R(x-w,y+i,w*2,2,k)}}
-function sky(mode){var colors=mode==='day'?['#244d89','#5b9fd1','#e2cfa2']:mode==='sunset'?['#222d62','#a75d78','#ffcb85']:mode==='red'?['#211c38','#6b3c50','#d58c62']:['#08152e','#182c55','#47577b'];var gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,colors[0]);gr.addColorStop(.54,colors[1]);gr.addColorStop(.9,colors[2]);g.fillStyle=gr;g.fillRect(0,0,W,H);if(mode==='night'||mode==='red'){for(var i=0;i<105;i++){var x=rand(i+1)*W,y=rand(i+200)*195;R(x,y,i%8===0?2:1,i%8===0?2:1,i%5===0?'#f8d993':'#9fb8d2')}disk(W*.79,66,31,'#677b99');disk(W*.79,66,26,'#e5d6ac');disk(W*.79+10,58,23,'#9bacc1')}else{var sx=W*.79;disk(sx,94,56,mode==='sunset'?'#d79076':'#e9bd83');disk(sx,94,39,'#ffe2a4');for(var j=0;j<4;j++)R(sx-42,107+j*6,84,2,mode==='sunset'?'#e3a176':'#f3cc97')}}
-function cloud(x,y,s,night){var a=night?'#344866':'#f5e5d0',b=night?'#263754':'#c4d0d1',d=night?'#485574':'#fff4dc';R(x+5*s,y+8*s,50*s,8*s,b);R(x,y+5*s,58*s,8*s,a);R(x+10*s,y,20*s,8*s,a);R(x+25*s,y-5*s,18*s,13*s,a);R(x+30*s,y-5*s,9*s,2*s,d);R(x+5*s,y+5*s,11*s,2*s,d);R(x+47*s,y+2*s,9*s,5*s,a)}
-function mountain(x,b,w,h,k,shade,snow){var p=[[x,b],[x+w*.1,b-h*.22],[x+w*.2,b-h*.22],[x+w*.35,b-h*.64],[x+w*.44,b-h*.64],[x+w*.51,b-h],[x+w*.6,b-h*.76],[x+w*.72,b-h*.49],[x+w*.84,b-h*.49],[x+w,b]];poly(p,k);poly([[x+w*.51,b-h],[x+w*.6,b-h*.76],[x+w*.72,b-h*.49],[x+w*.84,b-h*.49],[x+w,b],[x+w*.58,b],[x+w*.48,b-h*.36]],shade);if(snow)poly([[x+w*.35,b-h*.64],[x+w*.44,b-h*.64],[x+w*.51,b-h],[x+w*.6,b-h*.76],[x+w*.65,b-h*.62],[x+w*.52,b-h*.69],[x+w*.46,b-h*.52],[x+w*.43,b-h*.64]],snow)}
-function tree(x,y,s,dark){var a=dark?'#183c43':'#1b584b',b=dark?'#24524d':'#31845e',d=dark?'#3b6f5c':'#6aae70';R(x-3*s,y-25*s,6*s,25*s,'#604c3c');R(x,y-23*s,2*s,23*s,'#98694a');R(x-15*s,y-26*s,30*s,9*s,a);R(x-12*s,y-36*s,24*s,17*s,a);R(x-7*s,y-43*s,14*s,24*s,a);R(x-10*s,y-34*s,14*s,11*s,b);R(x-5*s,y-41*s,7*s,14*s,b);R(x-10*s,y-29*s,5*s,3*s,d);R(x-3*s,y-39*s,4*s,3*s,d)}
-function pipe(x,y,h,night){var a=night?'#194c45':'#16734d',b=night?'#39765e':'#55bd73';R(x-2,y-h-3,34,h+3,'#112f30');R(x,y-h,30,h,a);R(x+3,y-h,6,h,b);R(x+10,y-h,3,h,'#83c28a');R(x+24,y-h,6,h,'#124d40');R(x-5,y-h-6,40,13,'#153e37');R(x-3,y-h-4,36,8,b);R(x-1,y-h-3,6,6,'#b8db8d');R(x-3,y-h+4,36,3,a)}
-function block(x,y,q){R(x,y,22,22,'#492f32');R(x+2,y+2,18,17,q?'#d88636':'#a85c3d');R(x+2,y+2,18,3,'#ffda83');R(x+2,y+5,3,14,'#eab15f');R(x+17,y+5,3,14,'#97502d');if(q){R(x+8,y+6,8,2,'#fff1b5');R(x+14,y+8,2,5,'#fff1b5');R(x+10,y+11,4,2,'#fff1b5');R(x+10,y+15,3,2,'#fff1b5')}else{R(x+2,y+10,18,1,'#653d36');R(x+10,y+3,1,7,'#653d36');R(x+7,y+11,1,8,'#653d36')}}
-function coin(x,y,p){var w=3+Math.abs(Math.sin(p))*7;R(x-w/2-1,y-8,w+2,16,'#92582d');R(x-w/2,y-7,w,14,'#eeb14b');R(x-w/2+1,y-5,w-2,10,'#ffe38a');R(x-1,y-4,2,8,'#d08d36');if(Math.sin(p)>0.8){R(x+7,y-11,1,5,'#fff5bd');R(x+5,y-9,5,1,'#fff5bd')}}
-function brickwall(x,y,w,h,col,edge){R(x,y,w,h,edge);R(x+2,y+2,w-4,h-2,col);for(var yy=y+4;yy<y+h;yy+=9){R(x+2,yy,w-4,1,edge);for(var xx=x+((yy%18)?5:10);xx<x+w-2;xx+=14)R(xx,yy,1,8,edge)}R(x+2,y+2,3,h-2,'#b5a5a0')}
-function castle(x,y,s){g.save();g.translate(Math.floor(x),Math.floor(y));g.scale(s,s);var a='#807d89',d='#4d536a';brickwall(18,-73,108,73,a,d);brickwall(43,-112,58,112,'#98929a',d);brickwall(0,-85,31,85,'#777d8c',d);brickwall(113,-85,31,85,'#777d8c',d);for(var i=0;i<4;i++){R(i*8,-93,6,10,d);R(i*8+1,-92,4,7,a);R(113+i*8,-93,6,10,d);R(114+i*8,-92,4,7,a)}for(i=0;i<5;i++){R(43+i*12,-120,8,10,d);R(44+i*12,-119,6,7,'#aaa0a0')}poly([[38,-115],[72,-153],[106,-115]],'#703e57');poly([[72,-153],[106,-115],[83,-115]],'#482d46');R(70,-164,2,13,'#e5c881');R(72,-164,19,7,'#d76e50');R(72,-157,13,3,'#a44c40');for(i=0;i<4;i++){var xx=[11,58,83,124][i],yy=i===0||i===3?-67:-91;R(xx,yy,7,16,'#424254');R(xx+1,yy+1,5,5,'#e9b973');R(xx+2,yy+7,3,6,'#cf884f')}R(56,-39,33,39,'#51495a');R(61,-44,23,44,'#242436');R(57,-37,31,3,'#c7aa86');R(63,-34,19,34,'#3a2d36');R(64,-32,3,32,'#5c4039');R(80,-17,2,3,'#e3b76c');R(48,0,50,4,'#a38c7e');g.restore()}
-var sprite=['.....rrrrr......','....rRRRRrrr....','....hHHsHs......','...hSHsssHsss...','...hSHHsssHsss..','....hhsssshhhh..','......ssssss....','.....rrbrrr.....','....rrrBrrBrr...','...ssrBBBBBrss..','...ssBBBBBBsss..','....BBBBBBBB....','....BBB..BBB....','...BBB....BBB...','..hhH......Hhh..','.hhhh......hhhh.'];var pal={r:'#9d302c',R:'#ed5841',h:'#4b3031',H:'#794936',s:'#fbc88a',S:'#ffe3ad',b:'#1f5273',B:'#327caa'};function hero(x,y,s,run){var f=Math.floor(t*9)%2;R(x-6,y-1,s*16+12,3,'#1a443c');for(var j=0;j<sprite.length;j++)for(var i=0;i<sprite[j].length;i++){var k=pal[sprite[j][i]];if(k)R(x+i*s,y-16*s+j*s+(run&&j>12?(i<8?f:-f)*s:0),s,s,k)}R(x+6*s,y-15*s,4*s,s,'#ff8460');R(x+7*s,y-7*s,s,s,'#f9d06a');R(x+11*s,y-7*s,s,s,'#f9d06a')}
-function paint(){var mode=scene==='home'?'day':scene==='status'?'sunset':scene==='error'?'red':'night';if(scene==='home'&&elapsed>23)mode='sunset';sky(mode);var night=mode==='night'||mode==='red',p=scene==='home'?scroll:0;for(var i=0;i<9;i++){var cx=mod(i*103+20-p*.08+t*1.3,W+140)-80;cloud(cx,45+(i%4)*34,.65+(i%3)*.35,night)}for(i=-1;i<6;i++){var x=i*155-mod(p*.14,155);mountain(x,250,220,85+(i%3+3)%3*16,night?'#324964':'#7294a0',night?'#263a56':'#577f93',night?null:'#becbd0')}for(i=-1;i<7;i++){x=i*122-mod(p*.29,122);mountain(x,282,170,57+(i%4+4)%4*11,night?'#274d55':'#4d8d77',night?'#1e3949':'#377566',null)}for(i=-1;i<18;i++){x=i*47-mod(p*.51,47);tree(x,290,0.65+rand(i+91)*.4,night)}R(0,284,W,76,night?'#253c3e':'#386c4c');R(0,287,W,5,night?'#4d6952':'#89b668');for(i=-1;i<22;i++){x=i*32-mod(p,32);R(x,305,32,55,night?'#413b42':'#815439');R(x,305,32,5,night?'#777465':'#c89558');R(x,310,32,2,night?'#575048':'#a67142');for(var j=0;j<6;j++){var dx=rand(i*10+j+73)*29;var dy=rand(i*10+j+44)*45;R(x+dx,315+dy,3+j%3,2,night?'#514a4d':'#986842')}R(x,329,32,1,night?'#2f303a':'#6b4433')}R(0,297,W,8,night?'#38554a':'#508953');for(i=0;i<100;i++){x=mod(i*19-p, W);var y=293+rand(i+800)*8;R(x,y,2,3,night?'#657958':'#a3c275');if(i%9===0){R(x,y-4,1,5,'#558a59');R(x-1,y-5,3,2,'#f7d07a')}}
-if(scene==='home'){var px=[440,810,1210,1650,2100,2490],worldX=scroll+W*.37;for(i=0;i<px.length;i++){x=px[i]-p;if(x>-60&&x<W+60)pipe(x,305,42+(i%3)*14,false)}for(i=0;i<15;i++){x=180+i*174-p;if(x>-30&&x<W+30){block(x,224-(i%2)*21,i%3===1);if(i%3!==1)block(x+22,224-(i%2)*21,false)}}for(i=0;i<27;i++){x=120+i*102-p;if(x>-10&&x<W+10&&Math.abs(x-W*.37)>9)coin(x,259-(i%4===0?48:0),t*3+i)}var castleX=2790-p;if(castleX<W+160)castle(castleX,305,1.4);var jump=0;for(i=0;i<px.length;i++){var d=worldX-px[i];if(d>-75&&d<70){var q=(d+75)/145;jump=88*4*q*(1-q)}}hero(W*.37-16,304-jump,2.25,true);for(i=0;i<8;i++){x=W*.37-30-mod(t*25+i*8,50);R(x,300-rand(i+12)*7,2,2,'#d4b47a')}}else if(scene==='status'){castle(portrait?W*.63:W*.61,305,1.65);hero(portrait?W*.62:W*.60,304,2.1,false);for(i=0;i<18;i++){x=W*.57+rand(i+2)*W*.37;R(x,110+rand(i+88)*170,2,2,Math.sin(t*2+i)>0?'#ffdf9b':'#bb835f')}}else if(scene==='error'){pipe(W*.76,305,74,true);R(W*.73,226,62,5,'#8b665e');R(W*.75,209,5,22,'#b18a7b');R(W*.82,209,5,22,'#b18a7b');hero(W*.67,304,2,false)}else{castle(W*.66,305,1.55);pipe(W*.57,305,42,true);for(i=0;i<13;i++)coin(W*.58+i*19,267-(i%3)*12,t*1.5+i);hero(W*.63,304,1.8,false)}
+(function(){'use strict';
+var c=document.getElementById('scenery'),g=c.getContext('2d'),W=960,H=540,
+scene='home',portrait=false,
+reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+doc=document;
+var GROUND=0.80,RUN=135,BOUNDS=[10,17,24,30];
+var WORLDS=[
+ {id:'valley',name:'CHAPTER I — EMERALD VALLEY',desc:'THE ADVENTURE BEGINS',img:'assets/worlds/valley.jpg',particle:'sparkle',ground:'grass'},
+ {id:'highlands',name:'CHAPTER II — THE HIGHLANDS',desc:'BEYOND THE HORIZON',img:'assets/worlds/highlands.jpg',particle:'snow',ground:'rock'},
+ {id:'golden',name:'CHAPTER III — GOLDEN ROAD',desc:'A KINGDOM OF MEMORIES',img:'assets/worlds/golden.jpg',particle:'leaf',ground:'stone'},
+ {id:'castle',name:'CHAPTER IV — THE ROYAL CASTLE',desc:'THE JOURNEY ENDS',img:'assets/worlds/castle.jpg',particle:'ember',ground:'carpet'}
+];
+var DEFAULT_CONFIG={brandName:'GODA WORLD',brandSubtitle:'THE GOLDEN KINGDOM',signature:'Mohamed Gouda',signatureAr:'محمد جودة • 2026',primaryColor:'#F5B53D',secondaryColor:'#76558C',worlds:WORLDS};
+var CONFIG=DEFAULT_CONFIG;
+
+function $(id){return doc.getElementById(id)}
+function mod(x,n){return ((x%n)+n)%n}
+function rand(i){var x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)}
+function clamp(v,a,b){return v<a?a:(v>b?b:v)}
+function smooth(v){v=clamp(v,0,1);return v*v*(3-2*v)}
+function R(x,y,w,h,k){g.fillStyle=k;g.fillRect(Math.floor(x),Math.floor(y),Math.ceil(w),Math.ceil(h))}
+function poly(p,k){g.fillStyle=k;g.beginPath();g.moveTo(p[0][0],p[0][1]);for(var i=1;i<p.length;i++)g.lineTo(p[i][0],p[i][1]);g.closePath();g.fill()}
+function circ(x,y,r,k){g.fillStyle=k;g.beginPath();g.arc(x,y,r,0,6.2832);g.fill()}
+function ell(x,y,rx,ry,k){g.save();g.translate(x,y);g.scale(rx,ry);g.fillStyle=k;g.beginPath();g.arc(0,0,1,0,6.2832);g.fill();g.restore()}
+
+/* ---------- wall-clock timeline ---------- */
+function nowMs(){return (window.performance&&performance.now)?performance.now():Date.now()}
+var t0=nowMs(),hiddenMs=0,hiddenSince=doc.hidden?t0:0;
+doc.addEventListener('visibilitychange',function(){
+  if(doc.hidden){hiddenSince=nowMs();}
+  else if(hiddenSince){hiddenMs+=nowMs()-hiddenSince;hiddenSince=0;}
+});
+function elapsed(){return Math.max(0,(nowMs()-t0-hiddenMs)/1000)}
+function ambT(){return Math.max(0,(nowMs()-t0)/1000)}
+function worldK(e){return e<10?0:(e<17?1:(e<24?2:3))}
+function blendF(e){for(var i=1;i<4;i++){var b=BOUNDS[i];if(e>=b-1.5&&e<b)return smooth((e-(b-1.5))/1.5)}return 0}
+function blendFrom(e){for(var i=1;i<4;i++){var b=BOUNDS[i];if(e>=b-1.5&&e<b)return i-1}return -1}
+
+/* ---------- pre-rendered world images (fallback: vector scene) ---------- */
+var imgs=[];
+(function(){for(var i=0;i<4;i++){var im=new Image();im._ok=false;im.onload=function(){this._ok=true};im.onerror=function(){this._ok=false};im.src=WORLDS[i].img;imgs.push(im);}})();
+
+/* ---------- brand config (template-ready identity, fetched, never blocking) ---------- */
+function applyConfig(cfg){
+  if(!cfg)return;
+  try{
+    if(typeof cfg.signature==='string')CONFIG.signature=cfg.signature;
+    if(typeof cfg.signatureAr==='string')CONFIG.signatureAr=cfg.signatureAr;
+    if(cfg.worlds&&cfg.worlds.length===4){
+      for(var i=0;i<4;i++){
+        if(typeof cfg.worlds[i].name==='string')WORLDS[i].name=cfg.worlds[i].name;
+        if(typeof cfg.worlds[i].desc==='string')WORLDS[i].desc=cfg.worlds[i].desc;
+      }
+    }
+    var sig=document.querySelector('.signature');
+    if(sig){sig.childNodes[0].nodeValue=CONFIG.signature;var sm=sig.querySelector('small');if(sm)sm.textContent=CONFIG.signatureAr;}
+  }catch(e){}
 }
-function device(){var ua=navigator.userAgent||'',m=ua.match(/PlayStation 4[ /]+([0-9.]+)/i),is=/PlayStation 4/i.test(ua);return {ps:is,fw:m?m[1]:null,text:is?(m?'PS4 • إصدار النظام '+m[1]:'تم التعرف على PS4 • الإصدار غير متاح'):'افتح من متصفح PS4 لعرض إصدار النظام'}}var PAGE_FILES={home:'index.html',status:'status.html',offline:'offline.html',error:'error.html',sources:'source-menu.html',about:'about.html','404':'404.html'};function action(h,label,secondary){return '<a class="action'+(secondary?' secondary':'')+'" href="'+(PAGE_FILES[h]||'index.html')+'">'+label+'</a>'}function box(title,body){return '<div class="plaque"><strong>'+title+'</strong><small>'+body+'</small></div>'}var pages={status:['CHAPTER IV / THE CASTLE','نهاية الرحلة','وصلت الشخصية إلى القلعة. هذه نهاية العرض السينمائي فقط.'],offline:['MOONLIGHT / LOCAL WORLD','العالم دون إنترنت','حالة الاتصال والتخزين المحلي للواجهة.'],error:['THE LOST PASSAGE / ERROR','تعذر إكمال التحميل','يمكن إعادة فتح العالم أو التحقق من اتصال الإنترنت.'],sources:['THE ARCHIVE / SOURCES','المصادر','الرسومات البرمجية والموسيقى الأصلية لهذا المشروع مستوحاة من ألعاب المنصات الكلاسيكية.'],about:['THE ARCHIVE / CREDITS','الهوية والحقوق','GODA WORLD — تجربة سينمائية شخصية بتوقيع Mohamed Gouda.'],'404':['THE HIDDEN PATH / 404','الطريق غير موجود','الرابط الذي فتحته غير متاح داخل هذا العالم.']};function render(){var d=device(),p=pages[scene],screen=$('screen');$('world').className='world'+((scene==='about'||scene==='sources')?' legal':'');$('intro').className='intro'+(scene==='home'?'':' hidden');$('chapter').className='chapter'+(scene==='home'?'':' hidden');screen.className='screen'+(scene==='home'?' hidden':'');$('device-status').textContent=d.text;if(scene==='home'){screen.innerHTML='';doc.title='GODA WORLD — The Golden Kingdom';return}var content='<div class="tag">'+p[0]+'</div><h1>'+p[1]+'</h1><p>'+p[2]+'</p>';if(scene==='status'){content+=box('<span class="statuslight"></span>'+d.text,'معلومات مقروءة من المتصفح؛ لا تتضمن تأكيدًا لأي تعديل أو إجراء على الجهاز.')+action('home','إعادة العرض');}else if(scene==='offline'){content+=box(navigator.onLine?'الاتصال متاح وفق المتصفح':'المتصفح يبلغ عن عدم الاتصال','<span id="offline-state">جارٍ تجهيز التخزين المحلي...</span><br><span id="offline-audio"></span>')+action('home','العودة للعالم');}else if(scene==='error'){content+=box('لم تكتمل العملية','هذه صفحة حالة للمعاينة. في الموقع الفعلي ترتبط بمصدر الخطأ الحقيقي.')+action('home','إعادة المحاولة')+action('offline','حالة الاتصال',true);}else if(scene==='sources'){content+=box('مكتبة العالم','لا يحتوي هذا التصميم على ROM أو محركات تعديل أو ملفات ألعاب أصلية. الصوت من حزمة GODA WORLD المرفقة.')+ '<div class="detail"><div><b>VISUALS</b>مشاهد Pixel Art مرسومة برمجيًا</div><div><b>AUDIO</b>موسيقى 8-bit أصلية حسب تقرير الحزمة</div></div>'+action('about','الحقوق')+action('home','الرئيسية',true);}else if(scene==='about'){content+=box('Mohamed Gouda • 2026','علامات Atari وMario وPlayStation محفوظة لأصحابها. المشروع مستقل وليس منتجًا رسميًا من Atari أو Nintendo أو Sony.')+'<div class="detail"><div><b>EDITION</b>THE GOLDEN KINGDOM</div><div><b>DESIGN</b>Retro cinematic reference</div></div>'+action('home','العودة للعالم');}else{content+=box('404 • NOT FOUND','لم يتم العثور على الصفحة المطلوبة.')+action('home','العودة للبداية');}screen.innerHTML=content;doc.title='GODA WORLD — '+p[1]}
-function init(){var p=window.GODA_PAGE||'home';scene=(p==='home'||pages[p])?p:'404';elapsed=0;scroll=0;coinHit={};prevJump=0;prevScroll=0;render();if(reduced)paint()}function fit(){var w=$('world').clientWidth,h=$('world').clientHeight;portrait=w/h<1.15;W=portrait?Math.max(270,Math.round(360*w/h)):640;H=360;c.width=W;c.height=H;g.imageSmoothingEnabled=false;paint()}var coinHit={},prevJump=0,prevScroll=0;
-function sfxTick(){try{if(!window.GodaAudio)return;var hx=W*.37,wx=scroll+hx,i,x,jump=0;
-for(i=0;i<27;i++){x=120+i*102;if((x-prevScroll)>hx&&(x-scroll)<=hx&&!coinHit[i]){coinHit[i]=1;GodaAudio.sfx('coin');}}
-var px=[440,810,1210,1650,2100,2490];for(i=0;i<px.length;i++){var d=wx-px[i];if(d>-75&&d<70){var q=(d+75)/145;jump=88*4*q*(1-q);}}
-if(prevJump===0&&jump>0)GodaAudio.sfx('jump');prevJump=jump;prevScroll=scroll;}catch(e){}}
-function tick(now){if(!last)last=now;var dt=Math.min(.05,(now-last)/1000);last=now;if(!doc.hidden&&!reduced){t+=dt;if(scene==='home'){elapsed+=dt;scroll=Math.min(2645,elapsed/30*2645);var names=['CHAPTER I — GREEN VALLEY','CHAPTER II — THE HIGHLANDS','CHAPTER III — GOLDEN ROAD','CHAPTER IV — THE CASTLE'];var desc=['THE ADVENTURE BEGINS','BEYOND THE HORIZON','A KINGDOM OF MEMORIES','THE JOURNEY ENDS'];var k=Math.min(3,Math.floor(elapsed/7.5));$('chaptername').textContent=names[k];$('chapterdesc').textContent=desc[k];$('journey').style.width=Math.min(100,elapsed/30*100)+'%';sfxTick();if(elapsed>=31.2){location.href='status.html'}}paint()}requestAnimationFrame(tick)}$('audio-volume-toggle').onclick=function(){$('audio-controls').className=$('audio-controls').className==='audio open'?'audio':'audio open'};window.addEventListener('resize',fit);window.addEventListener('online',render);window.addEventListener('offline',render);init();fit();requestAnimationFrame(tick);if(reduced&&scene==='home'){setTimeout(function(){if(scene==='home')location.href='status.html'},1600)}
+(function(){
+  try{
+    var x=new XMLHttpRequest();
+    x.open('GET','assets/brand-config.json',true);
+    x.onreadystatechange=function(){if(x.readyState===4&&x.status===200){try{applyConfig(JSON.parse(x.responseText))}catch(e){}}};
+    x.send(null);
+  }catch(e){}
+})();
+
+/* ---------- adaptive quality (auto, no selection screen) ---------- */
+var quality='balanced',frames=0,fpsT0=nowMs(),evaluated=0;
+function fpsTick(now){
+  frames++;var dt=(now-fpsT0)/1000;
+  if(dt>=3){var fps=frames/dt;frames=0;fpsT0=now;evaluated++;
+    if(evaluated<=2&&fps>=50)quality='ultra';
+    else if(fps<25)quality='compat';
+    else if(fps<35&&quality==='ultra')quality='balanced';
+  }
+}
+function particleTarget(){return quality==='ultra'?70:(quality==='balanced'?40:15)}
+
+/* ---------- vector fallback scenes (used only if a world image fails) ---------- */
+var FALLBACK={
+ grass:{sky:['#2f6fb4','#7ec3e8','#f2dd9e'],far:'#5d8f6a',near:'#3d7a52',ground:'#6d4c33',top:'#6fbf5e'},
+ rock:{sky:['#5d7d99','#9db6c6','#dfe8ee'],far:'#7d8ea0',near:'#5d6b7a',ground:'#5d6b7a',top:'#e8f0f5'},
+ stone:{sky:['#8a5a3c','#e8a55c','#ffd98a'],far:'#a87a4a',near:'#8a6238',ground:'#8d8578',top:'#b09a78'},
+ carpet:{sky:['#4a2d5e','#a75d78','#ffcb85'],far:'#6a4a72',near:'#4d3a5e',ground:'#8d8578',top:'#a52a2a'}
+};
+function vectorWorld(k){
+  var f=FALLBACK[WORLDS[k].ground],gr=g.createLinearGradient(0,0,0,H);
+  gr.addColorStop(0,f.sky[0]);gr.addColorStop(0.55,f.sky[1]);gr.addColorStop(0.92,f.sky[2]);
+  g.fillStyle=gr;g.fillRect(0,0,W,H);
+  circ(W*0.79,H*0.2,44,'#ffe2a4');circ(W*0.79,H*0.2,30,'#fff6cf');
+  for(var i=0;i<5;i++){var mx=i*220-40,mh=90+((i*37)%60);
+    poly([[mx,H*0.62],[mx+90,H*0.62-mh],[mx+180,H*0.62]],f.far);
+    poly([[mx+40,H*0.62],[mx+130,H*0.62-mh*0.7],[mx+220,H*0.62]],f.near);}
+}
+
+/* ---------- world background (image + slow drift, or vector fallback) ---------- */
+function drawWorld(k,alpha,drift){
+  var im=imgs[k];
+  g.save();g.globalAlpha=alpha;
+  if(im&&im._ok&&im.naturalWidth){
+    var z=(quality==='compat')?1.0:1.06,dx=drift*14,dy=drift*6;
+    var dw=W*z,dh=H*z;
+    g.drawImage(im,(W-dw)/2+dx,(H-dh)/2+dy,dw,dh);
+  }else{vectorWorld(k);}
+  g.restore();
+}
+
+/* ---------- scrolling ground (1x parallax, per world) ---------- */
+function ground(k,off){
+  var y0=Math.round(H*GROUND),i,gx;
+  if(k===0){
+    R(0,y0,W,H-y0,'#6d4c33');R(0,y0,W,9,'#6fbf5e');R(0,y0+9,W,3,'#4d8f43');
+    for(i=0;i<40;i++){gx=mod(i*53-off,W+60)-30;R(gx,y0+14+rand(i+7)*72,3,3,'#5d3f2a')}
+    for(i=0;i<26;i++){gx=mod(i*89-off,W+60)-30;R(gx,y0+1,2,6,'#8ed07e')}
+  }else if(k===1){
+    R(0,y0,W,H-y0,'#5d6b7a');R(0,y0,W,9,'#e8f0f5');R(0,y0+9,W,3,'#c8d6e2');
+    for(i=0;i<36;i++){gx=mod(i*61-off,W+60)-30;R(gx,y0+14+rand(i+21)*70,4,3,'#46525f')}
+    for(i=0;i<20;i++){gx=mod(i*97-off,W+60)-30;R(gx,y0+12+rand(i+55)*60,5,2,'#dfe9f2')}
+  }else if(k===2){
+    R(0,y0,W,H-y0,'#8d8578');
+    for(i=-1;i<22;i++){gx=i*48-mod(off,48);R(gx,y0,46,H-y0,'#b09a78');R(gx+46,y0,2,H-y0,'#7d7268');R(gx,y0,46,4,'#c9b48f')}
+    for(i=0;i<22;i++){gx=mod(i*71-off,W+60)-30;ell(gx,y0+16+rand(i+31)*60,5,2.5,'#e8a83c')}
+  }else{
+    R(0,y0,W,H-y0,'#8d8578');
+    for(i=-1;i<22;i++){gx=i*48-mod(off,48);R(gx,y0,46,H-y0,'#9a8f7d');R(gx+46,y0,2,H-y0,'#6d6357')}
+    R(0,y0+26,W,26,'#a52a2a');R(0,y0+26,W,3,'#d8a94e');R(0,y0+49,W,3,'#d8a94e');
+    for(i=0;i<12;i++){gx=mod(i*83-off,W+60)-30;poly([[gx,y0+34],[gx+5,y0+29],[gx+10,y0+34],[gx+5,y0+39]],'#e8c25e')}
+  }
+}
+
+/* ---------- lighting: rays / fog / washes (ULTRA + BALANCED only) ---------- */
+function lighting(k,t){
+  if(quality==='compat')return;
+  g.save();
+  if(k===0){
+    g.globalAlpha=0.10;g.fillStyle='#ffe9a8';
+    for(var i=0;i<3;i++){var rx=120+i*95+Math.sin(t*0.1+i)*8;
+      poly([[rx,0],[rx+48,0],[rx-70,H],[rx-130,H]],'#ffe9a8');}
+  }else if(k===1){
+    var gr=g.createLinearGradient(0,H*0.45,0,H*0.78);
+    gr.addColorStop(0,'rgba(220,232,244,0)');gr.addColorStop(0.5,'rgba(220,232,244,0.20)');gr.addColorStop(1,'rgba(220,232,244,0)');
+    g.fillStyle=gr;g.fillRect(0,H*0.45,W,H*0.33);
+  }else if(k===2){
+    g.globalAlpha=0.10;g.fillStyle='#ffb347';g.fillRect(0,0,W,H);
+    g.globalAlpha=0.12;g.fillStyle='#ffe9a8';
+    for(var j=0;j<2;j++){var sx=W*0.72+j*70;
+      poly([[sx,0],[sx+40,0],[sx-40,H],[sx-90,H]],'#ffe9a8');}
+  }else{
+    g.globalAlpha=0.08;g.fillStyle='#b06ab0';g.fillRect(0,0,W,H*0.5);
+    g.globalAlpha=0.10;g.fillStyle='#ffe2a4';
+    poly([[W*0.66,0],[W*0.72,0],[W*0.6,H],[W*0.52,H]],'#ffe2a4');
+  }
+  g.restore();
+}
+
+/* ---------- hero: original adventurer (red cap + goggles, red scarf,
+   cream shirt, brown vest, blue jeans, brown boots). Code-drawn, so every
+   pose stays one consistent character. Local origin = feet centre. ---------- */
+function leg(x1,y1,x2,y2,x3,y3){
+  g.strokeStyle='#2f6fb4';g.lineWidth=9;g.lineCap='round';
+  g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.lineTo(x3,y3);g.stroke();
+  g.fillStyle='#6b4a2f';R(x3-2,y3-8,16,8,'#6b4a2f');R(x3+10,y3-5,6,5,'#6b4a2f');
+}
+function arm(x1,y1,x2,y2,x3,y3){
+  g.strokeStyle='#f7ead0';g.lineWidth=8;g.lineCap='round';
+  g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.lineTo(x3,y3);g.stroke();
+  circ(x3,y3,5.5,'#6b4a2f');
+}
+function star5(x,y,r,k){
+  g.fillStyle=k;g.beginPath();
+  for(var i=0;i<10;i++){var a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*0.45:r;
+    var px=x+Math.cos(a)*rr,py=y+Math.sin(a)*rr;
+    if(i===0)g.moveTo(px,py);else g.lineTo(px,py);}
+  g.closePath();g.fill();
+}
+function hero(x,feetY,pose,ph,t,jumpY){
+  var gy=Math.round(H*GROUND);
+  var sh=clamp(1-jumpY/260,0.35,1);
+  ell(x+4,gy+4,36*sh,5,'rgba(20,32,20,0.32)');
+  var squash=(pose==='land')?0.88:1;
+  g.save();g.translate(Math.round(x),Math.round(feetY));g.scale(1.06,squash);
+  /* scarf, flowing behind */
+  var wave=Math.sin(t*6)*4;
+  poly([[-4,-78],[-24,-74+wave],[-38,-68+wave*1.5],[-30,-61+wave],[-12,-65]],'#c22e24');
+  circ(-4,-76,4,'#a32420');
+  var swF=Math.sin(ph)*15,swB=Math.sin(ph+Math.PI)*15;
+  if(pose==='run'){
+    leg(0,-54,swF*0.5+4,-30,swF,-2);
+    leg(0,-54,swB*0.5-2,-30,swB,-2);
+  }else if(pose==='jump'){
+    leg(0,-54,8,-34,12,-20);
+    leg(0,-54,-6,-32,-2,-16);
+  }else if(pose==='land'){
+    leg(0,-54,10,-26,14,0);
+    leg(0,-54,-10,-26,-14,0);
+  }else{
+    leg(0,-54,4,-28,7,0);
+    leg(0,-54,-3,-28,-7,0);
+  }
+  /* torso: cream shirt + brown vest + straps + star medallion + belt */
+  R(-13,-80,26,30,'#f7ead0');
+  poly([[-13,-78],[-2,-78],[-2,-52],[-13,-52]],'#6b4a2f');
+  poly([[3,-78],[13,-78],[13,-52],[3,-52]],'#6b4a2f');
+  R(-13,-72,26,3,'#4a3220');R(-13,-60,26,3,'#4a3220');
+  star5(0,-64,4.5,'#ffd76a');
+  R(-13,-54,26,5,'#4a3220');
+  /* arms */
+  if(pose==='run'){
+    var aF=Math.sin(ph+Math.PI)*10,aB=Math.sin(ph)*10;
+    arm(1,-76,10+aF,-62,16+aF,-50);
+    arm(1,-76,-8+aB,-62,-14+aB,-50);
+  }else if(pose==='jump'){
+    arm(1,-76,12,-84,16,-96);
+    arm(1,-76,-6,-64,-12,-54);
+  }else if(pose==='victory'){
+    arm(1,-76,-8,-86,-14,-98);
+    arm(1,-76,12,-86,18,-98);
+  }else{
+    var sway=Math.sin(t*2)*2;
+    arm(1,-76,-6,-62,-6+sway,-48);
+    arm(1,-76,10,-62,12+sway,-48);
+  }
+  /* head: skin, red cap + brass goggles, hair, eye, smile */
+  circ(5,-93,13,'#fbc88a');
+  g.fillStyle='#d23b2e';g.beginPath();g.arc(5,-94,14,Math.PI,0);g.fill();
+  R(6,-99,17,5,'#d23b2e');
+  circ(-6,-98,4,'#6b4a2f');
+  poly([[-9,-96],[-16,-104],[-7,-100]],'#6b4a2f');
+  g.strokeStyle='#c9a227';g.lineWidth=2;
+  g.fillStyle='#7fc4e8';g.beginPath();g.arc(2,-102,4.5,0,6.2832);g.fill();g.stroke();
+  g.beginPath();g.arc(12,-102,4.5,0,6.2832);g.fill();g.stroke();
+  g.strokeStyle='#c9a227';g.lineWidth=2;g.beginPath();g.moveTo(6,-102);g.lineTo(8,-102);g.stroke();
+  circ(11,-92,3.5,'#ffffff');circ(12,-92,1.8,'#4a3220');
+  g.strokeStyle='#a34d2d';g.lineWidth=1.5;g.beginPath();g.arc(10,-86,4,0.15*Math.PI,0.85*Math.PI);g.stroke();
+  circ(14,-88,2,'rgba(214,90,70,0.55)');
+  g.restore();
+}
+
+/* ---------- coins (gold star coins, spinning) ---------- */
+function coin(x,y,p){
+  var s=Math.abs(Math.cos(p))*0.85+0.15;
+  g.save();g.translate(x,y);
+  circ(0,0,12,'rgba(255,227,138,0.25)');
+  g.scale(s,1);
+  circ(0,0,9,'#f5b53d');circ(0,0,6,'#ffe38a');
+  star5(0,0,4,'#d08d36');
+  g.restore();
+}
+var COINS=[],OBSTACLES=[[],[],[],[]];
+(function(){
+  var i;for(i=0;i<24;i++)COINS.push({x:640+i*148,up:i%4===0});
+  var pos=[[700,1150],[1650,2150],[2700,3200],[]];
+  for(i=0;i<4;i++)OBSTACLES[i]=pos[i];
+})();
+function obstacle(k,x){
+  var y0=Math.round(H*GROUND);
+  if(k===0){R(x-17,y0-30,34,30,'#8a7a68');R(x-17,y0-30,34,4,'#5fae5a');R(x-17,y0-14,34,2,'#6d6357');R(x-2,y0-30,2,30,'#6d6357')}
+  else if(k===1){R(x-16,y0-32,32,32,'#7a5238');R(x-16,y0-32,32,4,'#5d3d27');R(x-16,y0-2,32,4,'#5d3d27');poly([[x-16,y0-32],[x+16,y0],[x+16,y0-6],[x-10,y0-32]],'#8a6248')}
+  else{R(x-13,y0-36,26,36,'#cbb89a');R(x-15,y0-42,30,6,'#a89a7c');R(x-13,y0-18,26,2,'#a89a7c')}
+}
+
+/* ---------- particles (world ambience + run/land dust) ---------- */
+var parts=[];
+function spawnParticle(kind,x,y){
+  var p={kind:kind,x:x,y:y,vx:0,vy:0,r:2,life:1,rot:0,vr:0};
+  if(kind==='sparkle'){p.vx=(rand(parts.length+1)-0.5)*8;p.vy=-6-rand(parts.length+3)*10;p.r=1.5+rand(parts.length+5)*2;p.life=2+rand(parts.length+7)*2;}
+  else if(kind==='snow'){p.vx=(rand(parts.length+1)-0.5)*6;p.vy=10+rand(parts.length+3)*12;p.r=1.5+rand(parts.length+5)*2.5;p.life=4+rand(parts.length+7)*3;}
+  else if(kind==='leaf'){p.vx=-12-rand(parts.length+1)*14;p.vy=14+rand(parts.length+3)*10;p.r=3+rand(parts.length+5)*2.5;p.life=3+rand(parts.length+7)*2;p.rot=rand(parts.length+9)*6;p.vr=(rand(parts.length+11)-0.5)*4;}
+  else if(kind==='ember'){p.vx=(rand(parts.length+1)-0.5)*6;p.vy=-8-rand(parts.length+3)*12;p.r=1.5+rand(parts.length+5)*2;p.life=2+rand(parts.length+7)*2;}
+  else{p.vx=(rand(parts.length+1)-0.5)*22;p.vy=-4-rand(parts.length+3)*8;p.r=3+rand(parts.length+5)*3;p.life=0.6+rand(parts.length+7)*0.5;}
+  parts.push(p);
+}
+function drawParticles(dt){
+  var i,p;
+  for(i=parts.length-1;i>=0;i--){
+    p=parts[i];p.life-=dt;
+    if(p.life<=0){parts.splice(i,1);continue}
+    p.x+=p.vx*dt;p.y+=p.vy*dt;p.rot+=p.vr*dt;
+    if(p.kind==='snow')p.x+=Math.sin(ambT()*2+p.y*0.02)*8*dt;
+    if(p.kind==='leaf')p.x+=Math.sin(ambT()*3+p.y*0.03)*14*dt;
+    if(p.y>H+10||p.x<-20||p.x>W+20){parts.splice(i,1);continue}
+    var a=clamp(p.life,0,1);
+    if(p.kind==='sparkle'){g.save();g.globalAlpha=a*0.9;g.strokeStyle='#ffe9a8';g.lineWidth=1.5;
+      g.beginPath();g.moveTo(p.x-p.r*2,p.y);g.lineTo(p.x+p.r*2,p.y);g.moveTo(p.x,p.y-p.r*2);g.lineTo(p.x,p.y+p.r*2);g.stroke();g.restore();}
+    else if(p.kind==='snow'){circ(p.x,p.y,p.r,'rgba(255,255,255,'+(a*0.85)+')')}
+    else if(p.kind==='leaf'){g.save();g.translate(p.x,p.y);g.rotate(p.rot);g.globalAlpha=a;poly([[-p.r,0],[0,-p.r*0.6],[p.r,0],[0,p.r*0.6]],'#e8a83c');g.restore()}
+    else if(p.kind==='ember'){circ(p.x,p.y,p.r,'rgba(255,200,90,'+(a*0.9)+')')}
+    else{circ(p.x,p.y,p.r*(2-a),'rgba(214,180,122,'+(a*0.5)+')')}
+  }
+}
+
+/* ---------- journey math (pure functions of elapsed time) ---------- */
+function dist(e){
+  var j=e-3;
+  if(j<=0)return 0;
+  if(j<21)return RUN*j;
+  if(j<27){var u=(j-21)/6;return RUN*(21+6*(u-0.75*(u*u*u-0.5*u*u*u*u)));}
+  return RUN*24.75;
+}
+function heroScreenX(e){return W*(0.35+0.25*smooth((e-24)/6))}
+function heroPose(e){return e<3?'idle':(e<30?'run':'victory')}
+function jumpYAt(heroWorld,k){
+  var j=0;
+  for(var i=0;i<OBSTACLES[k].length;i++){
+    var d=heroWorld-OBSTACLES[k][i];
+    if(d>-70&&d<70){var q=(d+70)/140;j=Math.max(j,95*4*q*(1-q));}
+  }
+  return j;
+}
+
+/* ---------- paint ---------- */
+var coinHit={},prevJump=0,prevHeroWorld=0,prevK=-1,arrived=false;
+function paint(){
+  var t=ambT(),e=scene==='home'?(reduced?30:elapsed()):0;
+  var k=scene==='home'?worldK(e):(scene==='status'?3:(scene==='offline'?0:(scene==='error'?1:(scene==='about'?2:(scene==='sources'?3:1)))));
+  var gy=Math.round(H*GROUND);
+  g.clearRect(0,0,W,H);
+  g.save();
+  var z=1;
+  if(scene==='home'&&!reduced){z=e<3?(1.10-0.10*smooth(e/3)):(1.0+0.02*smooth((e-24)/6));}
+  g.translate(W/2,H/2);g.scale(z,z);g.translate(-W/2,-H/2);
+  var drift=Math.sin(t*0.05+k)*1;
+  if(scene==='home'){
+    var f=blendF(e),from=blendFrom(e);
+    if(f>0&&from>=0){drawWorld(from,1-f,drift);drawWorld(k,f,drift);}
+    else drawWorld(k,1,drift);
+  }else{
+    drawWorld(k,1,drift);
+    if(scene==='offline'){R(0,0,W,H,'rgba(8,18,48,0.55)');
+      for(var si=0;si<80;si++){R(rand(si+1)*W,rand(si+200)*H*0.5,si%8===0?2:1,si%8===0?2:1,si%5===0?'#f8d993':'#9fb8d2');}
+      circ(W*0.79,H*0.18,26,'#e5d6ac');}
+    else if(scene==='error'){R(0,0,W,H,'rgba(90,30,40,0.30)');}
+    else if(scene==='sources'){R(0,0,W,H,'rgba(40,26,60,0.28)');}
+  }
+  var wx=scene==='home'?dist(e):0;
+  var f2=scene==='home'?blendF(e):0,from2=scene==='home'?blendFrom(e):-1;
+  if(f2>0&&from2>=0){g.save();g.globalAlpha=1-f2;ground(from2,wx);g.restore();g.save();g.globalAlpha=f2;ground(k,wx);g.restore();}
+  else ground(k,wx);
+  if(scene==='home'){
+    var i,x;
+    for(i=0;i<OBSTACLES[k].length;i++){x=OBSTACLES[k][i]-wx;if(x>-60&&x<W+60)obstacle(k,x);}
+    for(i=0;i<COINS.length;i++){x=COINS[i].x-wx;if(x>-20&&x<W+20&&!coinHit[i])coin(x,gy-34-(COINS[i].up?48:0),t*3+i);}
+    var hx=heroScreenX(e),heroWorld=wx+hx;
+    var jy=jumpYAt(heroWorld,k);
+    var pose=heroPose(e);
+    if(jy>0)pose='jump';
+    else if(prevJump>0)pose='land';
+    hero(hx,gy-jy,pose,wx*0.045,t,jy);
+    /* dust while running + on landing */
+    if(pose==='run'&&Math.floor(t*4)!==Math.floor((t-0.016)*4))spawnParticle('dust',hx-14,gy-2);
+    if(prevJump>0&&jy===0){for(var d=0;d<5;d++)spawnParticle('dust',hx-10+d*5,gy-2);}
+    prevJump=jy;prevHeroWorld=heroWorld;
+    /* ambient particles for the current world */
+    var target=particleTarget();
+    if(parts.length<target)spawnParticle(WORLDS[k].particle,rand(parts.length+13)*W,rand(parts.length+41)*H*0.6);
+  }else{
+    var sx=scene==='status'?W*0.60:W*0.63;
+    hero(sx,gy,scene==='status'?'victory':'idle',0,t,0);
+    if(parts.length<10)spawnParticle(WORLDS[k].particle,rand(parts.length+13)*W,rand(parts.length+41)*H*0.6);
+  }
+  lighting(k,t);
+  g.restore();
+  drawParticles(0.016);
+}
+
+/* ---------- device / pages / render (production glue, v4 behaviour) ---------- */
+function device(){var ua=navigator.userAgent||'',m=ua.match(/PlayStation 4[ /]+([0-9.]+)/i),is=/PlayStation 4/i.test(ua);return {ps:is,fw:m?m[1]:null,text:is?(m?'PS4 • إصدار النظام '+m[1]:'تم التعرف على PS4 • الإصدار غير متاح'):'افتح من متصفح PS4 لعرض إصدار النظام'}}
+var PAGE_FILES={home:'index.html',status:'status.html',offline:'offline.html',error:'error.html',sources:'source-menu.html',about:'about.html','404':'404.html'};
+function action(h,label,secondary){return '<a class="action'+(secondary?' secondary':'')+'" href="'+(PAGE_FILES[h]||'index.html')+'">'+label+'</a>'}
+function box(title,body){return '<div class="plaque"><strong>'+title+'</strong><small>'+body+'</small></div>'}
+var pages={status:['CHAPTER IV / THE CASTLE','نهاية الرحلة','وصلت الشخصية إلى القلعة. هذه نهاية العرض السينمائي فقط.'],offline:['MOONLIGHT / LOCAL WORLD','العالم دون إنترنت','حالة الاتصال والتخزين المحلي للواجهة.'],error:['THE LOST PASSAGE / ERROR','تعذر إكمال التحميل','يمكن إعادة فتح العالم أو التحقق من اتصال الإنترنت.'],sources:['THE ARCHIVE / SOURCES','المصادر','الخلفيات المرسومة مسبقًا والموسيقى الأصلية لهذا المشروع مستوحاة من ألعاب المنصات الكلاسيكية.'],about:['THE ARCHIVE / CREDITS','الهوية والحقوق','GODA WORLD — تجربة سينمائية شخصية بتوقيع Mohamed Gouda.'],'404':['THE HIDDEN PATH / 404','الطريق غير موجود','الرابط الذي فتحته غير متاح داخل هذا العالم.']};
+function render(){var d=device(),p=pages[scene],screen=$('screen');$('world').className='world'+((scene==='about'||scene==='sources')?' legal':'');$('intro').className='intro'+(scene==='home'?'':' hidden');$('chapter').className='chapter'+(scene==='home'?'':' hidden');screen.className='screen'+(scene==='home'?' hidden':'');$('device-status').textContent=d.text;if(scene==='home'){screen.innerHTML='';doc.title='GODA WORLD — The Golden Kingdom';return}var content='<div class="tag">'+p[0]+'</div><h1>'+p[1]+'</h1><p>'+p[2]+'</p>';if(scene==='status'){content+=box('<span class="statuslight"></span>'+d.text,'معلومات مقروءة من المتصفح؛ لا تتضمن تأكيدًا لأي تعديل أو إجراء على الجهاز.')+action('home','إعادة العرض');}else if(scene==='offline'){content+=box(navigator.onLine?'الاتصال متاح وفق المتصفح':'المتصفح يبلغ عن عدم الاتصال','<span id="offline-state">جارٍ تجهيز التخزين المحلي...</span><br><span id="offline-audio"></span>')+action('home','العودة للعالم');}else if(scene==='error'){content+=box('لم تكتمل العملية','هذه صفحة حالة للمعاينة. في الموقع الفعلي ترتبط بمصدر الخطأ الحقيقي.')+action('home','إعادة المحاولة')+action('offline','حالة الاتصال',true);}else if(scene==='sources'){content+=box('مكتبة العالم','لا يحتوي هذا التصميم على ROM أو محركات تعديل أو ملفات ألعاب أصلية. الصوت من حزمة GODA WORLD المرفقة.')+'<div class="detail"><div><b>VISUALS</b>خلفيات 2.5D مرسومة مسبقًا + شخصية أصلية</div><div><b>AUDIO</b>موسيقى Retro Orchestral أصلية</div></div>'+action('about','الحقوق')+action('home','الرئيسية',true);}else if(scene==='about'){content+=box('Mohamed Gouda • 2026','علامات Atari وMario وPlayStation محفوظة لأصحابها. المشروع مستقل وليس منتجًا رسميًا من Atari أو Nintendo أو Sony.')+'<div class="detail"><div><b>EDITION</b>THE GOLDEN KINGDOM — NEXT GENERATION 2026</div><div><b>DESIGN</b>Modern 2.5D cinematic reference</div></div>'+action('home','العودة للعالم');}else{content+=box('404 • NOT FOUND','لم يتم العثور على الصفحة المطلوبة.')+action('home','العودة للبداية');}screen.innerHTML=content;doc.title='GODA WORLD — '+p[1]}
+
+/* ---------- home sync: chapters, journey, intro, final hold, SFX ---------- */
+function syncHome(e){
+  var k=worldK(e);
+  if(k!==prevK){
+    if(prevK>=0&&window.GodaAudio){try{GodaAudio.sfx('transition')}catch(err){}}
+    prevK=k;
+    $('chaptername').textContent=WORLDS[k].name;
+    $('chapterdesc').textContent=WORLDS[k].desc;
+  }
+  $('journey').style.width=Math.min(100,e/30*100)+'%';
+  var intro=$('intro'),cls=e<3?'intro':(e<24?'intro dim':(e<30?'intro royal':'intro done'));
+  if(intro.className!==cls)intro.className=cls;
+  if(e>=24&&!arrived){arrived=true;if(window.GodaAudio){try{GodaAudio.sfx('arrival')}catch(err){}}}
+  var hw=dist(e)+heroScreenX(e);
+  for(var i=0;i<COINS.length;i++){
+    if(!coinHit[i]&&prevHeroWorld<COINS[i].x&&hw>=COINS[i].x){
+      coinHit[i]=1;
+      if(window.GodaAudio){try{GodaAudio.sfx('coin')}catch(err){}}
+      for(var s=0;s<6;s++)spawnParticle('sparkle',heroScreenX(e),Math.round(H*GROUND)-50);
+    }
+  }
+  if(prevJump===0&&jumpYAt(hw,k)>0&&window.GodaAudio){try{GodaAudio.sfx('jump')}catch(err){}}
+  if(e>=30){
+    var fs=$('final-status');
+    if(fs&&fs.className.indexOf('show')<0){
+      fs.className+=' show';
+      var fd=$('final-device');if(fd)fd.textContent=device().text;
+    }
+  }
+}
+
+function init(){var p=window.GODA_PAGE||'home';scene=(p==='home'||pages[p])?p:'404';coinHit={};prevJump=0;prevHeroWorld=0;prevK=-1;arrived=false;render();if(reduced&&scene==='home'){var fs=$('final-status');if(fs){fs.className+=' show';var fd=$('final-device');if(fd)fd.textContent=device().text;}$('intro').className='intro done';$('chaptername').textContent=WORLDS[3].name;$('chapterdesc').textContent=WORLDS[3].desc;$('journey').style.width='100%';}paint()}
+function fit(){var w=$('world').clientWidth,h=$('world').clientHeight;portrait=w/h<1.15;W=portrait?Math.max(405,Math.round(540*w/h)):960;H=540;c.width=W;c.height=H;g.imageSmoothingEnabled=true;paint()}
+function tick(now){
+  fpsTick(now);
+  if(!reduced){
+    if(scene==='home')syncHome(elapsed());
+    paint();
+  }
+  requestAnimationFrame(tick);
+}
+$('audio-volume-toggle').onclick=function(){$('audio-controls').className=$('audio-controls').className==='audio open'?'audio':'audio open'};
+window.addEventListener('resize',fit);
+window.addEventListener('online',render);
+window.addEventListener('offline',render);
+init();fit();
+if(!reduced)requestAnimationFrame(tick);
+
 /* ---------- offline storage report (real service-worker state) ---------- */
 var cacheEl=document.getElementById('offline-state'),audioCacheEl=document.getElementById('offline-audio');
 function showCache(s,a){if(cacheEl)cacheEl.textContent=s;if(audioCacheEl)audioCacheEl.textContent=a||'';}
@@ -58,5 +465,5 @@ if('serviceWorker' in navigator&&typeof MessageChannel!=='undefined'&&/^https?:$
 if(scene==='status'){
   setTimeout(function(){try{var d=device();if(window.GodaAudio)GodaAudio.sfx(d.fw?'win':'confirm');}catch(e){}},900);
 }
-window.GodaWorld={scene:scene};
+window.GodaWorld={scene:scene,elapsed:elapsed,world:function(){return worldK(elapsed())},quality:function(){return quality},images:imgs};
 })();
