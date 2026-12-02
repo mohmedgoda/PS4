@@ -1,5 +1,24 @@
-/* GODA WORLD — The Egyptian Kingdom v5.3.0 (PHARAOH EDITION).
- * v5.3.0: PHARAOH EDITION — the new pharaoh hero from the owner's V2
+/* GODA WORLD — The Egyptian Kingdom v6.0.0 (HOST EDITION).
+ * v6.0.0: HOST EDITION — the host function is BUILT (owner order
+ * 2026-12-02, reversing the 30 Nov 2026 "do NOT build" decision).
+ * Same design (7 Egyptian worlds, pharaoh hero, ~30s cinematic,
+ * Mario audio); same features as MOHANDSCO (firmware detection +
+ * routing + exploit chain + GoldHEN + payload menu). The engine
+ * (g2all/ + 505/ + 672/ + 672goldhen/ + 900goldhen/ + 900v3/ +
+ * restore/, 305 files) is copied byte-identical from the owner's
+ * MOHANDSCO repo (work/mohandsco-v9-phase2, HEAD afb857e); the
+ * engine code itself is NOT modified. The host classifier lives in
+ * assets/host.js (GodaHost — adapted from MOHANDSCO device.js,
+ * same 37 versions/methods, relative /PS4/ targets).
+ * FUNCTION LOCK: the activation button appears as soon as a
+ * supported firmware is detected (status-first, no waiting for the
+ * 30s cinematic); the status page's functions panel shows the LIVE
+ * activation state (ready / not-PS4 / unknown firmware /
+ * unsupported) with the method label. No fake success anywhere —
+ * the button starts the chain; the result is unverified until the
+ * device confirms it. Reaching Aswan proves nothing about the
+ * device. No recitation in this project.
+ * v5.3.0 PHARAOH EDITION notes below (kept):
  * pack (transparent PNGs, 6 poses: IDLE / RUN1 / RUN2 / JUMP / LAND /
  * CELEBRATE + portrait). The run is now a REAL 2-frame cycle (the
  * frames swap exactly at the foot-strike of the bob); LAND and
@@ -403,11 +422,42 @@ function paint(){
 
 /* ---------- device / pages / render (production glue, v4 behaviour) ---------- */
 function device(){var ua=navigator.userAgent||'',m=ua.match(/PlayStation 4[ /]+([0-9.]+)/i),is=/PlayStation 4/i.test(ua);return {ps:is,fw:m?m[1]:null,text:is?(m?'PS4 • إصدار النظام '+m[1]:'تم التعرف على PS4 • الإصدار غير متاح'):'افتح من متصفح PS4 لعرض إصدار النظام'}}
+/* v6.0.0 HOST EDITION: the host classification (GodaHost, assets/host.js).
+   Returns null when host.js failed to load — the activation UI then
+   stays hidden rather than guessing. States: ready / not-ps4 /
+   unknown-firmware / unsupported. */
+function host(){try{return window.GodaHost?GodaHost.classify(navigator.userAgent||''):null}catch(e){return null}}
+function hostNote(h){
+  if(!h)return 'تعذر تحميل مصنّف الاستضافة؛ لن يتم عرض زر تفعيل.';
+  if(h.state==='ready')return 'طريقة هذا الإصدار: '+(h.method?h.method.label:'')+(h.method&&h.method.note?' — '+h.method.note:'');
+  if(h.state==='not-ps4')return 'افتح الموقع من متصفح جهاز PS4 لعرض زر التفعيل.';
+  if(h.state==='unknown-firmware')return 'تعذر قراءة إصدار النظام؛ لن يتم تخمين الإصدار أو طلب اختياره يدويًا.';
+  return 'لا توجد طريقة موثقة للمتصفح فقط لهذا الإصدار؛ لن يتم فتح أي مسار.';
+}
+function hostLaunchHTML(h){
+  if(!h||h.state!=='ready'||!h.target)return '';
+  return '<a class="action host-launch" id="host-launch" href="'+h.target+'">ابدأ التفعيل</a><small class="host-note">سيبدأ مسار المصدر الأصلي بعد الضغط. نتيجة العملية تحتاج تحققًا على الجهاز.</small>';
+}
 var PAGE_FILES={home:'index.html',status:'status.html',offline:'offline.html',error:'error.html',sources:'source-menu.html',about:'about.html','404':'404.html'};
 function action(h,label,secondary){return '<a class="action'+(secondary?' secondary':'')+'" href="'+(PAGE_FILES[h]||'index.html')+'">'+label+'</a>'}
 function box(title,body){return '<div class="plaque"><strong>'+title+'</strong><small>'+body+'</small></div>'}
 var pages={status:['CHAPTER VII / ASWAN','نهاية الرحلة','وصلت الشخصية إلى أسوان. هذه نهاية العرض السينمائي فقط.'],offline:['NIGHT / PYRAMIDS','العالم دون إنترنت','حالة الاتصال والتخزين المحلي للواجهة.'],error:['THE LOST PASSAGE / ERROR','تعذر إكمال التحميل','يمكن إعادة فتح العالم أو التحقق من اتصال الإنترنت.'],sources:['THE ARCHIVE / SOURCES','المصادر','العوالم المصرية السبع والشخصية من الحزمة المرجعية المرفقة لهذا التحديث.'],about:['THE ARCHIVE / CREDITS','الهوية والحقوق','GODA WORLD — تجربة سينمائية شخصية بتوقيع Mohamed Gouda.'],'404':['THE HIDDEN PATH / 404','الطريق غير موجود','الرابط الذي فتحته غير متاح داخل هذا العالم.']};
-function render(){var d=device(),p=pages[scene],screen=$('screen');$('world').className='world'+((scene==='about'||scene==='sources')?' legal':'');$('intro').className='intro'+(scene==='home'?'':' hidden');$('chapter').className='chapter'+(scene==='home'?'':' hidden');screen.className='screen'+(scene==='home'?' hidden':'');$('device-status').textContent=d.text;var fd=$('final-device');if(fd)fd.textContent=d.text;if(scene==='home'){screen.innerHTML='';doc.title='GODA WORLD — The Egyptian Kingdom';return}var content='<div class="tag">'+p[0]+'</div><h1>'+p[1]+'</h1><p>'+p[2]+'</p>';if(scene==='status'){content+=box('<span class="statuslight"></span>'+d.text,'معلومات مقروءة من المتصفح؛ لا تتضمن تأكيدًا لأي تعديل أو إجراء على الجهاز.')+box('حالة الوظائف','<div class="detail"><div><b>التخزين المحلي</b><span id="func-cache">جارٍ التحقق…</span></div><div><b>تشغيل الصوت</b><span id="func-audio">جارٍ التحقق…</span></div><div><b>التفعيل / GoldHEN</b>غير متاح — غير موجود في هذا المشروع</div></div>')+action('home','إعادة العرض');}else if(scene==='offline'){content+=box(navigator.onLine?'الاتصال متاح وفق المتصفح':'المتصفح يبلغ عن عدم الاتصال','<span id="offline-state">جارٍ تجهيز التخزين المحلي...</span><br><span id="offline-audio"></span>')+action('home','العودة للعالم');}else if(scene==='error'){content+=box('لم تكتمل العملية','هذه صفحة حالة للمعاينة. في الموقع الفعلي ترتبط بمصدر الخطأ الحقيقي.')+action('home','إعادة المحاولة')+action('offline','حالة الاتصال',true);}else if(scene==='sources'){content+=box('مكتبة العالم','لا يحتوي هذا التصميم على ROM أو محركات تعديل أو ملفات ألعاب أصلية. الصوت من حزمة GODA WORLD المرفقة.')+'<div class="detail"><div><b>VISUALS</b>٧ عوالم مصرية مرسومة مسبقًا + شخصية بطل 3D</div><div><b>AUDIO</b>موسيقى Retro Orchestral أصلية (كما في V5.0)</div></div>'+action('about','الحقوق')+action('home','الرئيسية',true);}else if(scene==='about'){content+='<img class="hero-shot" src="assets/hero/hero-portrait.png" alt="Goda — the Egyptian hero">'+box('Mohamed Gouda • 2026','علامات Atari وMario وPlayStation محفوظة لأصحابها. المشروع مستقل وليس منتجًا رسميًا من Atari أو Nintendo أو Sony.')+'<div class="detail"><div><b>EDITION</b>THE EGYPTIAN KINGDOM — NEXT GENERATION 2026</div><div><b>DESIGN</b>Modern 2.5D Egyptian cinematic</div></div>'+action('home','العودة للعالم');}else{content+=box('404 • NOT FOUND','لم يتم العثور على الصفحة المطلوبة.')+action('home','العودة للبداية');}screen.innerHTML=content;doc.title='GODA WORLD — '+p[1]}
+function render(){var d=device(),h=host(),p=pages[scene],screen=$('screen');$('world').className='world'+((scene==='about'||scene==='sources')?' legal':'');$('intro').className='intro'+(scene==='home'?'':' hidden');$('chapter').className='chapter'+(scene==='home'?'':' hidden');screen.className='screen'+(scene==='home'?' hidden':'');$('device-status').textContent=d.text;var fd=$('final-device');if(fd)fd.textContent=d.text;
+/* v6.0.0 HOST EDITION: the activation button in the intro (status-first —
+   it appears as soon as a supported firmware is detected, without
+   waiting for the 30s cinematic). Guarded against duplicates: render()
+   also runs on online/offline events. */
+if(scene==='home'){
+  var intro=$('intro'),old=document.getElementById('host-launch'),oldNote=document.getElementById('host-note');
+  if(old)old.parentNode.removeChild(old);
+  if(oldNote)oldNote.parentNode.removeChild(oldNote);
+  if(h&&h.state==='ready'&&h.target){
+    var a=document.createElement('a');a.id='host-launch';a.className='action host-launch';a.href=h.target;a.textContent='ابدأ التفعيل';
+    var sm=document.createElement('small');sm.id='host-note';sm.className='host-note';sm.textContent='متصفح فقط — '+(h.method?h.method.method:'')+' • نتيجة العملية تحتاج تحققًا على الجهاز.';
+    intro.appendChild(a);intro.appendChild(sm);
+  }
+}
+if(scene==='home'){screen.innerHTML='';doc.title='GODA WORLD — The Egyptian Kingdom';return}var content='<div class="tag">'+p[0]+'</div><h1>'+p[1]+'</h1><p>'+p[2]+'</p>';if(scene==='status'){content+=box('<span class="statuslight"></span>'+d.text,'معلومات مقروءة من المتصفح؛ لا تتضمن تأكيدًا لأي تعديل أو إجراء على الجهاز.')+box('حالة الوظائف','<div class="detail"><div><b>التخزين المحلي</b><span id="func-cache">جارٍ التحقق…</span></div><div><b>تشغيل الصوت</b><span id="func-audio">جارٍ التحقق…</span></div><div><b>التفعيل / GoldHEN</b><span id="func-host">'+(h?(h.state==='ready'?('جاهز — '+(h.method?h.method.label:'')+'<br>'+hostLaunchHTML(h)):hostNote(h)):'تعذر تحميل مصنّف الاستضافة.')+'</span></div></div>')+action('home','إعادة العرض');}else if(scene==='offline'){content+=box(navigator.onLine?'الاتصال متاح وفق المتصفح':'المتصفح يبلغ عن عدم الاتصال','<span id="offline-state">جارٍ تجهيز التخزين المحلي...</span><br><span id="offline-audio"></span>')+action('home','العودة للعالم');}else if(scene==='error'){content+=box('لم تكتمل العملية','هذه صفحة حالة للمعاينة. في الموقع الفعلي ترتبط بمصدر الخطأ الحقيقي.')+action('home','إعادة المحاولة')+action('offline','حالة الاتصال',true);}else if(scene==='sources'){content+=box('مكتبة العالم','محركات الاستضافة والحمولات من مستودع MOHANDSCO (المصدر الأصلي GamerHack) — منسوخة كما هي دون تعديل. الصوت من حزمة GODA WORLD المرفقة.')+'<div class="detail"><div><b>VISUALS</b>٧ عوالم مصرية مرسومة مسبقًا + شخصية بطل 3D</div><div><b>AUDIO</b>موسيقى Retro Orchestral أصلية (كما في V5.0)</div><div><b>HOST ENGINE</b>g2all (PSFree/Lapse + afterglow) + حمولات 505 / 672 / 900v3 + GoldHEN v2.4b18.14</div><div><b>PSFree — AGPL-3.0</b>ملفات PSFree في g2all/700 وg2all/900 — AGPL-3.0-or-later © 2023-2025 anonymous. النص الكامل: gnu.org/licenses</div><div><b>SPECIAL THANKS</b>@_AlAzif, ChendoChap, @Kameleonre_, SiSTR0, Abc, Leeful, @SpecterDev, @sleirsgoevy, @Znullptr — والتصميم الأصلي: @GamerHack93.</div><div><b>HOST PAGES</b><a href="g2all/index.html">g2all</a> · <a href="505/index.html">505</a> · <a href="672/index.html">672</a> · <a href="672goldhen/index.html">672goldhen</a> · <a href="900goldhen/index.html">900goldhen</a> · <a href="900v3/index.html">900v3</a> · <a href="restore/index.html">restore</a></div></div>'+action('about','الحقوق')+action('home','الرئيسية',true);}else if(scene==='about'){content+='<img class="hero-shot" src="assets/hero/hero-portrait.png" alt="Goda — the Egyptian hero">'+box('Mohamed Gouda • 2026','علامات Atari وMario وPlayStation محفوظة لأصحابها. المشروع مستقل وليس منتجًا رسميًا من Atari أو Nintendo أو Sony.')+'<div class="detail"><div><b>EDITION</b>THE EGYPTIAN KINGDOM — NEXT GENERATION 2026</div><div><b>DESIGN</b>Modern 2.5D Egyptian cinematic</div></div>'+action('home','العودة للعالم');}else{content+=box('404 • NOT FOUND','لم يتم العثور على الصفحة المطلوبة.')+action('home','العودة للبداية');}screen.innerHTML=content;doc.title='GODA WORLD — '+p[1]}
 
 /* ---------- home sync: chapters, journey, intro, final hold, SFX ---------- */
 function syncHome(e){
@@ -436,6 +486,14 @@ function syncHome(e){
     if(fs&&fs.className.indexOf('show')<0){
       fs.className+=' show';
       var fd=$('final-device');if(fd)fd.textContent=device().text;
+      /* v6.0.0 HOST EDITION: the activation button on the final plaque
+         too (the intro button is the status-first one; this one is for
+         the visitor who watched the whole journey). */
+      var hh=host();
+      if(hh&&hh.state==='ready'&&hh.target&&!document.getElementById('host-launch-final')){
+        var fa=document.createElement('a');fa.id='host-launch-final';fa.className='action host-launch';fa.href=hh.target;fa.textContent='ابدأ التفعيل';
+        fs.insertBefore(fa,fs.firstChild);
+      }
     }
   }
 }
@@ -488,5 +546,5 @@ if(scene==='status'){
      autoplay itself may still wait for the first gesture. */
   setTimeout(function(){var fa=$('func-audio');if(!fa)return;try{fa.textContent=(document.getElementById('goda-music')&&window.GodaAudio)?'جاهز':'غير مفعّل في هذا المتصفح';}catch(e){fa.textContent='تعذّر التحقق من الصوت';}},1500);
 }
-window.GodaWorld={scene:scene,elapsed:elapsed,world:function(){return worldK(elapsed())},quality:function(){return quality},images:imgs,hero:HERO,paints:function(){return paints}};
+window.GodaWorld={scene:scene,elapsed:elapsed,world:function(){return worldK(elapsed())},quality:function(){return quality},images:imgs,hero:HERO,paints:function(){return paints},host:function(){return host()}};
 })();
