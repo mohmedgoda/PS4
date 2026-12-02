@@ -1,4 +1,7 @@
-/* Standalone GODA WORLD UI + Mario audio only. No external or engine resources. */
+/* Standalone GODA WORLD UI + Mario audio + host presentation.
+ * The host engine (g2all/ + per-firmware payloads, 305 files) is
+ * cached via its own AppCache manifests, not by this service worker;
+ * the fetch handler passes engine requests through untouched. */
 importScripts('./assets/cache-list.js');
 var PREFIX='goda-world-ui-'+self.registration.scope+'-',CACHE=PREFIX+GODA_UI_VERSION;
 var urls=GODA_UI_FILES.map(function(f){return new URL(f,self.registration.scope).href;}),audioUrls=GODA_AUDIO_FILES.map(function(f){return new URL(f,self.registration.scope).href;}),root=self.registration.scope,indexURL=new URL('index.html',root).href;
