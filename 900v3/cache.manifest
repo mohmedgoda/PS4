@@ -62,7 +62,7 @@ webrte.bin
 NETWORK: 
 * 
 
-# GODA WORLD presentation v6.0.2; original engine entries unchanged
+# GODA WORLD presentation v6.0.3; original engine entries unchanged
 CACHE:
 ../assets/host-theme.css
 ../assets/host.js

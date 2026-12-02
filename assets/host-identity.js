@@ -1,4 +1,4 @@
-/* GODA WORLD — host identity v6.0.2 (CINEMATIC IDENTITY).
+/* GODA WORLD — host identity v6.0.3 (AMBIENT MOTION).
  * Adapted from the owner's MOHANDSCO identity.js (work/mohandsco-v9-phase2,
  * HEAD afb857e). Same behaviour (branded header + firmware badge +
  * source note + 20s watchdog + error listener), GODA WORLD branding:
@@ -9,13 +9,15 @@
  * as the header background (assets/worlds/pyramids.jpg, via
  * host-theme.css). Both images are listed in the AppCache manifests
  * so they work offline.
- * v6.0.2 — PERMANENT SCREEN (owner brief 2026-12-02): the chain
- * page is now a full-screen cinematic scene. On g2all/index.html
- * only, this file injects the stage (drifting clouds, gold light
- * sweep, Nile shimmer, the large breathing pharaoh hero) and the
- * royal logo block under the top bar; the header becomes a
- * transparent status bar (no box). On the other chain pages the
- * v6.0.1 header is kept (small hero + wordmark, now box-free).
+ * v6.0.3 — AMBIENT MOTION (owner report 2026-12-02 ~20:46 EET,
+ * screenshots: the v6.0.2 scene looked frozen on his desktop).
+ * Measured: the animations ran, but the hero moved only ~4px and
+ * the clouds ~1px in 4.5s — invisible to the eye. The stage now
+ * also injects 4 golden dust motes (.goda-dust) rising over the
+ * Nile; the motion values in host-theme.css were strengthened
+ * (hero -16px/1.03, clouds ±140px, sweep ±18%, shimmer .15-.75).
+ * Engine messages are never hidden or altered. The chain does NOT
+ * depend on this file — it is presentation only.
  * STATUS ACCURACY (v6.0.2 §06): the static "جهازك جاهز" headline
  * is gone — on g2all/index.html the page headline (first h1) and
  * document.title are set here from the real GodaHost state
@@ -52,7 +54,7 @@ document.documentElement.className+=' '+(isG2all?'goda-page-g2all':'goda-page-ho
 if(!head){head=document.createElement('header');head.id='goda-identity';head.className='goda-identity';head.setAttribute('dir','rtl');head.innerHTML='<img class="goda-hero" src="../assets/hero/hero-idle.png" alt=""><a class="goda-home" href="../index.html"><strong>GODA WORLD</strong><small>THE EGYPTIAN KINGDOM</small></a><div class="goda-source"><div class="goda-radar" aria-hidden="true"></div><strong id="goda-fw-badge">إصدار الجهاز غير معلن</strong><p id="goda-source-note">رسائل المصدر الأصلية ظاهرة أدناه. شاشة التحميل لا تثبت تفعيل GoldHEN.</p><a href="../index.html">الرئيسية</a></div>';document.body.insertBefore(head,document.body.firstChild);document.documentElement.className+=' goda-engine-ui';
  if(isG2all){
   var stage=document.createElement('div');stage.className='goda-stage';stage.setAttribute('aria-hidden','true');
-  stage.innerHTML='<div class="goda-clouds"></div><div class="goda-rays"></div><div class="goda-water"></div><img class="goda-hero-stage" src="../assets/hero/hero-idle.png" alt="">';
+  stage.innerHTML='<div class="goda-clouds"></div><div class="goda-rays"></div><div class="goda-water"></div><span class="goda-dust"></span><span class="goda-dust"></span><span class="goda-dust"></span><span class="goda-dust"></span><img class="goda-hero-stage" src="../assets/hero/hero-idle.png" alt="">';
   document.body.insertBefore(stage,document.body.firstChild);
   var logo=document.createElement('div');logo.className='goda-logo';logo.setAttribute('aria-hidden','true');
   logo.innerHTML='<span class="goda-logo-word">GODA WORLD</span><span class="goda-logo-sub">THE EGYPTIAN KINGDOM</span>';
