@@ -73,3 +73,44 @@ Owner order 2026-12-02 11:13 EET — REVERSES the 30 Nov 2026 decision (do NOT b
 
 ## v6.0.1 — EGYPTIAN IDENTITY ON THE CHAIN PAGES (2026-12-02)
 Owner report 2026-12-02 ~12:58 EET (real-PS4 screenshot): the v6.0.0 chain page (g2all/index.html) showed text-only identity — wordmark + radar ring + signature, no hero, no world background, no logo image; the page looked like a plain blue host page, not GODA WORLD. Fix (presentation only, engine code untouched): assets/host-identity.js now injects the pharaoh hero (assets/hero/hero-idle.png, 84px in the header, 64px on narrow screens) into the identity header on all 14 chain pages; assets/host-theme.css paints the pyramids world (assets/worlds/pyramids.jpg) faintly behind the header under a dark overlay (readability preserved). Both images are listed in the presentation CACHE section of all 10 AppCache manifests (g2all/*.manifest x5 + 505/672/672goldhen/900goldhen/900v3 cache.manifest) so they work offline on the PS4; the manifest comment is bumped to v6.0.1, which triggers one AppCache re-download on the next cache-page visit. Cleanup in the same change: the dead .mohandsco-post / .mohandsco-logo / .mohandsco-identity CSS rules were removed from g2all/index.html's inline <style> (the v6.0 "zero MOHANDSCO refs" check only covered /MOHANDSCO/ paths and Arabic مهندسكو — Latin class names slipped through); the only kept rule is the max-height:760px tightening for h1/#msgs/hr, and the duplicate host-theme.css <link> was removed. Cache v6.0.1: 29 UI + 11 audio = 40 files via the service worker (file list unchanged — both images were already cached); only the version string moves so the SW picks up the new host files. MOHANDSCO untouched. Real-PS4 activation PROVEN the same day (GoldHEN v2.4b18.14 Loaded on PS4 11.00, user screenshot) — the v6.0.0 "not proven" caveat is closed for 11.00. Backup: ~/workspace/goda-world/backups/goda-world-v6.0-af65a4b/.
+
+## v6.0.2 — CINEMATIC IDENTITY (2026-12-02, owner brief: PERMANENT SCREEN)
+
+Owner report: the v6.0.1 chain page was still a small header on a blue
+page of boxes; the screen stays in front of the user for a long time and
+must be the strongest visual screen in the project. Target page:
+g2all/index.html only. Backup: backups/goda-world-v6.0.1-0bf6e3a/
+(diff-identical, 371 files).
+
+CHANGES (presentation only; engine code untouched):
+- Full-screen Aswan world (assets/worlds/aswan.jpg — the Nile + Aswan
+  landmarks) as the page background under a dark cinematic gradient.
+- Ambient stage (g2all only, injected by host-identity.js): drifting
+  clouds, a slow gold light sweep, a Nile shimmer, and the pharaoh
+  hero (hero-idle.png) large at the right, breathing. CSS animations
+  only (transform/opacity), no JS loop, no canvas — the exploit chain
+  keeps the CPU. Ambient layers hidden on narrow screens; all
+  animation off under prefers-reduced-motion and .goda-paused/.goda-slow.
+- Royal 3D logo (GODA WORLD wordmark + THE EGYPTIAN KINGDOM) in the
+  normal flow under the top bar — never overlapping the status messages.
+- Legacy design REMOVED: the blue boxes, the small boxed header, the
+  repeated gold rectangular borders and the solid blue background are
+  gone. #msgs/#progress are slim translucent strips; .goda-post is a
+  transparent bottom bar (h2 hidden on g2all); the header is a
+  transparent status bar. Functional status elements and the mandatory
+  rights notices are KEPT.
+- STATUS ACCURACY (§06): the static "GODA WORLD | جهازك جاهز" title and
+  headline are gone (neutral "GODA WORLD" fallback). host-identity.js
+  sets document.title and the page headline from the real GodaHost
+  state: ready → "جهازك جاهز"; not-ps4 → "افتح الموقع من متصفح جهاز
+  PS4"; unknown-firmware → "إصدار الجهاز غير معلن"; unsupported →
+  "الإصدار غير مدعوم". Engine messages in #msgs are never hidden or
+  altered. The inline <style> block was removed from g2all/index.html
+  (its job moved to host-theme.css).
+- aswan.jpg added to the presentation CACHE section of all 10 AppCache
+  manifests (+421 KB offline cache; triggers one re-download on the
+  next cache-page visit). SW file list unchanged (v6.0.2 version only).
+
+FILES CHANGED vs v6.0.1: assets/host-theme.css, assets/host-identity.js,
+assets/cache-list.js, assets/brand-config.json, g2all/index.html, the 10
+manifests, docs/DESIGN_LOCK.md, README_AR.md, SHA256SUMS.
