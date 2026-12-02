@@ -114,3 +114,34 @@ CHANGES (presentation only; engine code untouched):
 FILES CHANGED vs v6.0.1: assets/host-theme.css, assets/host-identity.js,
 assets/cache-list.js, assets/brand-config.json, g2all/index.html, the 10
 manifests, docs/DESIGN_LOCK.md, README_AR.md, SHA256SUMS.
+
+## v6.0.3 — AMBIENT MOTION (2026-12-02, owner report ~20:46 EET)
+
+Owner report (screenshots, desktop Chrome): the v6.0.2 scene looked
+frozen — "ثابتة زي غير متحركة". MEASURED (Playwright, 1280x720,
+PS4 11.00 UA): the animations ran, but the hero moved only ~4px and
+the clouds ~1px in 4.5s — invisible to the eye. The v6.0.2 ranges
+were too small/slow (breathe -7px/1.012 in 4.5s, drift ±30px in
+70s/95s, sweep ±6% in 45s). Backup: backups/goda-world-v6.0.2-844132d/
+(diff-identical, 371 files).
+
+CHANGES (presentation only; engine code untouched; g2all/index.html
+unchanged):
+- Hero breathing: translateY(-16px) scale(1.03) in 3.6s (was -7px /
+  1.012 in 4.5s) — clearly visible on a ~400px hero.
+- Clouds: ±140px in 28s/38s linear (was ±30px in 70s/95s
+  ease-in-out), blobs slightly stronger (.17/.14 opacity).
+- Gold sweep: ±18% in 26s (was ±6% in 45s), band stronger (.16).
+- Nile shimmer: opacity .15-.75 in 4s (was .4-.85 in 6s).
+- NEW: 4 golden dust motes (.goda-dust spans, injected into the
+  stage by host-identity.js) rising ~130px over the Nile, 12-18s
+  staggered. Transform/opacity CSS only — no JS loop, no canvas.
+- Dust hidden on narrow screens (like the other ambient layers) and
+  disabled under prefers-reduced-motion / .goda-paused / .goda-slow.
+- No new assets; manifest comment bumped to v6.0.3 (triggers one
+  AppCache re-download on the next cache-page visit); SW version
+  v6.0.3.
+
+FILES CHANGED vs v6.0.2: assets/host-theme.css, assets/host-identity.js,
+assets/cache-list.js, assets/brand-config.json, the 10 manifests,
+docs/DESIGN_LOCK.md, README_AR.md, SHA256SUMS.
