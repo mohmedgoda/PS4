@@ -29,8 +29,10 @@ index.html
 NETWORK: 
 * 
 
-# GODA WORLD presentation; original engine entries unchanged
+# GODA WORLD presentation v6.0.1; original engine entries unchanged
 CACHE:
 ../assets/host-theme.css
 ../assets/host.js
 ../assets/host-identity.js
+../assets/hero/hero-idle.png
+../assets/worlds/pyramids.jpg
