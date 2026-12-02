@@ -1,4 +1,4 @@
-/* GODA WORLD — host theme v6.0.2 (CINEMATIC IDENTITY).
+/* GODA WORLD — host theme v6.0.3 (AMBIENT MOTION).
  * Presentation layer for the chain/host pages (g2all/, 505/, 672/,
  * 672goldhen/, 900goldhen/, 900v3/, restore/). Adapted from the
  * owner's MOHANDSCO theme.css (work/mohandsco-v9-phase2, HEAD
@@ -28,12 +28,21 @@
  *   unknown-firmware / unsupported) — the static "جهازك جاهز" title
  *   is gone, so the headline can no longer contradict the engine
  *   message. Engine messages (#msgs) are never hidden or altered.
- * - Performance: CSS animations only (transform/opacity), no JS
- *   animation loop, no canvas — the exploit chain keeps the CPU.
- *   Ambient layers are hidden on narrow screens; all animation is
- *   disabled under prefers-reduced-motion and by .goda-paused /
- *   .goda-slow. ES5-era CSS only (no vars, no clamp(), no
- *   backdrop-filter); -webkit- prefixes kept for legacy WebKit.
+ * v6.0.3 — AMBIENT MOTION (owner report 2026-12-02 ~20:46 EET,
+ * screenshots: the v6.0.2 scene looked frozen on his desktop —
+ * "ثابتة زي غير متحركة"). MEASURED (Playwright, 1280x720): the
+ * animations ran, but the hero moved only ~4px and the clouds ~1px
+ * in 4.5s — invisible to the eye. This version makes the motion
+ * VISIBLE while staying calm: hero breathing -16px / scale 1.03
+ * (was -7px / 1.012), clouds ±140px in 28s/38s linear (was ±30px in
+ * 70s/95s), gold sweep ±18% in 26s (was ±6% in 45s), Nile shimmer
+ * opacity .15-.75 in 4s (was .4-.85 in 6s), plus 4 golden dust
+ * motes rising over the Nile (new .goda-dust spans, injected by
+ * host-identity.js). All motion is still transform/opacity CSS only
+ * (no JS loop, no canvas); ambient layers stay hidden on narrow
+ * screens and disabled under prefers-reduced-motion / .goda-paused /
+ * .goda-slow. ES5-era CSS only (no vars, no clamp(), no
+ * backdrop-filter); -webkit- prefixes kept for legacy WebKit.
  * The engine code is NOT styled by this file beyond the status text
  * and controls. */
 html{min-height:100%;background:#0b1530;color:#f5ecd7}
@@ -42,11 +51,16 @@ body>*{position:relative;z-index:1}
 .goda-stage{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 .goda-clouds,.goda-clouds:before,.goda-clouds:after{position:absolute}
 .goda-clouds{inset:0}
-.goda-clouds:before{content:'';top:6%;left:8%;width:46%;height:26%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(255,244,214,.13),transparent 70%);-webkit-animation:goda-drift 70s ease-in-out infinite alternate;animation:goda-drift 70s ease-in-out infinite alternate}
-.goda-clouds:after{content:'';top:16%;right:4%;width:38%;height:22%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(255,244,214,.10),transparent 70%);-webkit-animation:goda-drift 95s ease-in-out infinite alternate;animation:goda-drift 95s ease-in-out infinite alternate}
-.goda-rays{position:absolute;top:-12%;left:-20%;width:140%;height:64%;background:linear-gradient(115deg,transparent 32%,rgba(245,181,61,.10) 50%,transparent 68%);-webkit-transform:skewX(-12deg);transform:skewX(-12deg);-webkit-animation:goda-ray 45s ease-in-out infinite alternate;animation:goda-ray 45s ease-in-out infinite alternate}
-.goda-water{position:absolute;left:0;right:0;bottom:0;height:26%;background:linear-gradient(180deg,transparent,rgba(180,220,255,.09));-webkit-animation:goda-water 6s ease-in-out infinite alternate;animation:goda-water 6s ease-in-out infinite alternate}
-.goda-hero-stage{position:absolute;right:3%;bottom:0;height:56vh;max-height:560px;width:auto;filter:drop-shadow(0 0 18px rgba(245,181,61,.35));-webkit-animation:goda-breathe 4.5s ease-in-out infinite;animation:goda-breathe 4.5s ease-in-out infinite}
+.goda-clouds:before{content:'';top:6%;left:8%;width:46%;height:26%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(255,244,214,.17),transparent 70%);-webkit-animation:goda-drift 28s linear infinite alternate;animation:goda-drift 28s linear infinite alternate}
+.goda-clouds:after{content:'';top:16%;right:4%;width:38%;height:22%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(255,244,214,.14),transparent 70%);-webkit-animation:goda-drift 38s linear infinite alternate;animation:goda-drift 38s linear infinite alternate}
+.goda-rays{position:absolute;top:-12%;left:-20%;width:140%;height:64%;background:linear-gradient(115deg,transparent 32%,rgba(245,181,61,.16) 50%,transparent 68%);-webkit-transform:skewX(-12deg);transform:skewX(-12deg);-webkit-animation:goda-ray 26s ease-in-out infinite alternate;animation:goda-ray 26s ease-in-out infinite alternate}
+.goda-water{position:absolute;left:0;right:0;bottom:0;height:26%;background:linear-gradient(180deg,transparent,rgba(180,220,255,.09));-webkit-animation:goda-water 4s ease-in-out infinite alternate;animation:goda-water 4s ease-in-out infinite alternate}
+.goda-hero-stage{position:absolute;right:3%;bottom:0;height:56vh;max-height:560px;width:auto;filter:drop-shadow(0 0 18px rgba(245,181,61,.35));-webkit-animation:goda-breathe 3.6s ease-in-out infinite;animation:goda-breathe 3.6s ease-in-out infinite}
+.goda-dust{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,215,106,.85),rgba(255,215,106,0) 70%);pointer-events:none}
+.goda-dust:nth-of-type(1){left:18%;bottom:10%;width:9px;height:9px;-webkit-animation:goda-rise 12s linear infinite;animation:goda-rise 12s linear infinite}
+.goda-dust:nth-of-type(2){left:38%;bottom:7%;width:6px;height:6px;-webkit-animation:goda-rise 15s linear infinite 3s;animation:goda-rise 15s linear infinite 3s}
+.goda-dust:nth-of-type(3){left:58%;bottom:12%;width:8px;height:8px;-webkit-animation:goda-rise 18s linear infinite 6s;animation:goda-rise 18s linear infinite 6s}
+.goda-dust:nth-of-type(4){left:76%;bottom:8%;width:7px;height:7px;-webkit-animation:goda-rise 14s linear infinite 9s;animation:goda-rise 14s linear infinite 9s}
 .goda-identity{direction:rtl;display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1200px;width:100%;margin:0 auto;padding:16px 6px 4px;background:none;border:0;border-radius:0;box-shadow:none}
 .goda-hero{height:64px;width:auto;flex:none;filter:drop-shadow(0 0 10px #f5b53d66)}
 .goda-home{display:block;text-decoration:none;color:#f5b53d}
@@ -87,17 +101,19 @@ hr{border:0;border-top:1px solid rgba(201,162,39,.5);max-width:950px}
 .goda-post .goda-sig{margin:6px 0 0;font-size:19px;color:#ffd76a}
 @-webkit-keyframes goda-radar{to{-webkit-transform:rotate(360deg);transform:rotate(360deg)}}
 @keyframes goda-radar{to{-webkit-transform:rotate(360deg);transform:rotate(360deg)}}
-@-webkit-keyframes goda-breathe{0%,100%{-webkit-transform:translateY(0) scale(1);transform:translateY(0) scale(1)}50%{-webkit-transform:translateY(-7px) scale(1.012);transform:translateY(-7px) scale(1.012)}}
-@keyframes goda-breathe{0%,100%{-webkit-transform:translateY(0) scale(1);transform:translateY(0) scale(1)}50%{-webkit-transform:translateY(-7px) scale(1.012);transform:translateY(-7px) scale(1.012)}}
-@-webkit-keyframes goda-drift{from{-webkit-transform:translateX(-30px);transform:translateX(-30px)}to{-webkit-transform:translateX(30px);transform:translateX(30px)}}
-@keyframes goda-drift{from{-webkit-transform:translateX(-30px);transform:translateX(-30px)}to{-webkit-transform:translateX(30px);transform:translateX(30px)}}
-@-webkit-keyframes goda-ray{from{-webkit-transform:skewX(-12deg) translateX(-6%);transform:skewX(-12deg) translateX(-6%)}to{-webkit-transform:skewX(-12deg) translateX(6%);transform:skewX(-12deg) translateX(6%)}}
-@keyframes goda-ray{from{-webkit-transform:skewX(-12deg) translateX(-6%);transform:skewX(-12deg) translateX(-6%)}to{-webkit-transform:skewX(-12deg) translateX(6%);transform:skewX(-12deg) translateX(6%)}}
-@-webkit-keyframes goda-water{from{opacity:.4}to{opacity:.85}}
-@keyframes goda-water{from{opacity:.4}to{opacity:.85}}
+@-webkit-keyframes goda-breathe{0%,100%{-webkit-transform:translateY(0) scale(1);transform:translateY(0) scale(1)}50%{-webkit-transform:translateY(-16px) scale(1.03);transform:translateY(-16px) scale(1.03)}}
+@keyframes goda-breathe{0%,100%{-webkit-transform:translateY(0) scale(1);transform:translateY(0) scale(1)}50%{-webkit-transform:translateY(-16px) scale(1.03);transform:translateY(-16px) scale(1.03)}}
+@-webkit-keyframes goda-drift{from{-webkit-transform:translateX(-140px);transform:translateX(-140px)}to{-webkit-transform:translateX(140px);transform:translateX(140px)}}
+@keyframes goda-drift{from{-webkit-transform:translateX(-140px);transform:translateX(-140px)}to{-webkit-transform:translateX(140px);transform:translateX(140px)}}
+@-webkit-keyframes goda-ray{from{-webkit-transform:skewX(-12deg) translateX(-18%);transform:skewX(-12deg) translateX(-18%)}to{-webkit-transform:skewX(-12deg) translateX(18%);transform:skewX(-12deg) translateX(18%)}}
+@keyframes goda-ray{from{-webkit-transform:skewX(-12deg) translateX(-18%);transform:skewX(-12deg) translateX(-18%)}to{-webkit-transform:skewX(-12deg) translateX(18%);transform:skewX(-12deg) translateX(18%)}}
+@-webkit-keyframes goda-water{from{opacity:.15}to{opacity:.75}}
+@keyframes goda-water{from{opacity:.15}to{opacity:.75}}
+@-webkit-keyframes goda-rise{0%{-webkit-transform:translateY(0);transform:translateY(0);opacity:0}15%{opacity:.7}70%{opacity:.55}100%{-webkit-transform:translateY(-130px);transform:translateY(-130px);opacity:0}}
+@keyframes goda-rise{0%{-webkit-transform:translateY(0);transform:translateY(0);opacity:0}15%{opacity:.7}70%{opacity:.55}100%{-webkit-transform:translateY(-130px);transform:translateY(-130px);opacity:0}}
 @media(min-width:1900px){.goda-logo-word{font-size:104px}.goda-hero-stage{height:60vh;max-height:600px}body>h1:first-of-type{font-size:36px}#msgs,#progress{font-size:24px!important}}
 @media(max-height:760px){.goda-logo{margin-top:0}body>h1:first-of-type{margin-top:4px}#msgs,#progress{margin-top:10px!important;margin-bottom:10px!important;padding:12px 16px}.goda-post{padding-top:10px}}
-@media(max-width:760px){body{padding:0 12px 14px}.goda-identity{padding:10px 2px 2px}.goda-hero{height:48px}.goda-home strong{font-size:22px}.goda-source{font-size:13px}.goda-source strong{font-size:17px}.goda-clouds,.goda-rays,.goda-water{display:none}.goda-hero-stage{height:36vh;right:-24px;opacity:.38}.goda-logo-word{font-size:44px;letter-spacing:3px}.goda-logo-sub{font-size:11px;letter-spacing:6px}body>h1:first-of-type{font-size:22px}#msgs,#progress{font-size:17px!important;margin:12px auto!important;padding:14px}.btn{max-width:96%;font-size:17px}.goda-post h2{font-size:24px}.goda-post p{font-size:14px}.goda-page-g2all .goda-source{flex-wrap:wrap;gap:8px}}
-@media(prefers-reduced-motion:reduce){.goda-radar:after,.goda-clouds:before,.goda-clouds:after,.goda-rays,.goda-water,.goda-hero-stage{-webkit-animation:none;animation:none}}
+@media(max-width:760px){body{padding:0 12px 14px}.goda-identity{padding:10px 2px 2px}.goda-hero{height:48px}.goda-home strong{font-size:22px}.goda-source{font-size:13px}.goda-source strong{font-size:17px}.goda-clouds,.goda-rays,.goda-water,.goda-dust{display:none}.goda-hero-stage{height:36vh;right:-24px;opacity:.38}.goda-logo-word{font-size:44px;letter-spacing:3px}.goda-logo-sub{font-size:11px;letter-spacing:6px}body>h1:first-of-type{font-size:22px}#msgs,#progress{font-size:17px!important;margin:12px auto!important;padding:14px}.btn{max-width:96%;font-size:17px}.goda-post h2{font-size:24px}.goda-post p{font-size:14px}.goda-page-g2all .goda-source{flex-wrap:wrap;gap:8px}}
+@media(prefers-reduced-motion:reduce){.goda-radar:after,.goda-clouds:before,.goda-clouds:after,.goda-rays,.goda-water,.goda-hero-stage,.goda-stage .goda-dust{-webkit-animation:none;animation:none}}
 .goda-paused *,.goda-paused *:before,.goda-paused *:after{animation-play-state:paused!important}
 .goda-slow *,.goda-slow *:before,.goda-slow *:after{animation-play-state:paused!important}
