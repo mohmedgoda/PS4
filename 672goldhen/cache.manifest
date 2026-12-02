@@ -4,10 +4,11 @@ exp_loader.js
 goldhen_2.4b18.14.bin
 index.html
 jb.js
-# GODA WORLD presentation v6.0.1; original engine entries unchanged
+# GODA WORLD presentation v6.0.2; original engine entries unchanged
 CACHE:
 ../assets/host-theme.css
 ../assets/host.js
 ../assets/host-identity.js
 ../assets/hero/hero-idle.png
 ../assets/worlds/pyramids.jpg
+../assets/worlds/aswan.jpg

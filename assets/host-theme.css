@@ -1,19 +1,103 @@
-/* GODA WORLD — host theme v6.0.1 (HOST EDITION).
+/* GODA WORLD — host theme v6.0.2 (CINEMATIC IDENTITY).
  * Presentation layer for the chain/host pages (g2all/, 505/, 672/,
  * 672goldhen/, 900goldhen/, 900v3/, restore/). Adapted from the
  * owner's MOHANDSCO theme.css (work/mohandsco-v9-phase2, HEAD
- * afb857e) — same layout and status-box behaviour, GODA WORLD
- * palette (deep blue + gold). v6.0.1: the identity header now carries
- * the full Egyptian identity — the pyramids world image as a faint
- * background (assets/worlds/pyramids.jpg, under a dark overlay so
- * the text stays readable) + the pharaoh hero (assets/hero/
- * hero-idle.png, injected by host-identity.js). The engine code is
- * NOT styled by this file beyond the status text and controls. */
-html{min-height:100%;background:#0b1530;color:#f5ecd7}body{position:relative;min-height:100vh;max-width:1500px;margin:0 auto;padding:12px 22px 30px;font-family:Tahoma,Arial,sans-serif;text-align:center;background:radial-gradient(ellipse at 15% 40%,#f5b53d26,transparent 65%),radial-gradient(ellipse at 85% 65%,#76558c33,transparent 65%);box-sizing:border-box}
-.goda-identity{direction:rtl;display:flex;align-items:center;justify-content:center;gap:24px;max-width:850px;margin:0 auto 18px;padding:12px 24px;border:1px solid #f5b53d;border-radius:24px;background:linear-gradient(130deg,rgba(11,21,48,.88),rgba(26,35,64,.85),rgba(42,26,58,.88)),url(worlds/pyramids.jpg) center 30%/cover;box-shadow:0 0 24px #f5b53d44}.goda-hero{height:84px;width:auto;flex:none;filter:drop-shadow(0 0 10px #f5b53d66)}.goda-home{display:block;text-decoration:none;color:#f5b53d}.goda-home strong{display:block;font-size:26px;letter-spacing:2px}.goda-home small{display:block;font-size:11px;letter-spacing:3px;color:#d8c9a3}.goda-source{max-width:440px;line-height:1.75;color:#e8dcc0;font-size:14px}.goda-source p{margin:6px 0}.goda-source strong{color:#ffd76a;font-size:19px}.goda-source a{display:inline-block;color:#ffe9a8;padding:5px 18px;border:1px solid #c9a227;border-radius:9px;background:#1a2340}.goda-radar{position:relative;display:inline-block;width:42px;height:42px;border:2px solid #f5b53d;border-radius:50%;box-shadow:0 0 15px #f5b53d66;vertical-align:middle;margin-left:9px}.goda-radar:after{content:'';position:absolute;inset:5px;border-top:2px solid #ffe9a8;border-right:2px solid #f5b53d;border-radius:50%;animation:goda-radar 2s linear infinite}
-h1{font-family:Tahoma,Arial,sans-serif;line-height:1.65;overflow-wrap:break-word}body>h1:first-of-type{font-size:18px;margin:12px auto;color:#f5ecd7}#msgs,#progress{position:relative;max-width:850px;box-sizing:border-box;margin:22px auto!important;padding:24px 22px;font-size:24px!important;line-height:1.8;border:2px solid #f5b53d;border-radius:24px;background:linear-gradient(135deg,#0b1530ed,#1a2340ef);box-shadow:0 0 18px #f5b53d44;overflow-wrap:break-word}#msgs:empty{min-height:80px}.btn{font-family:Tahoma,Arial,sans-serif;background:linear-gradient(110deg,#7a5a1a,#3d2a6b);border:1px solid #f5b53d;color:white;border-radius:12px;min-height:48px;height:auto;padding:9px 14px;box-shadow:0 0 10px #f5b53d33}.btn:hover,.btn:focus{background:linear-gradient(110deg,#a8842a,#5a3d8a);outline:2px solid #ffe9a8;outline-offset:3px}a:focus,button:focus{outline:2px solid #ffe9a8;outline-offset:4px}body>h1:last-of-type{font-size:14px;line-height:1.9;margin-top:28px!important}hr{border:0;border-top:1px solid #c9a227;max-width:950px}@keyframes goda-radar{to{transform:rotate(360deg)}}
-.goda-post{max-width:850px;margin:18px auto 0;padding:18px 20px;text-align:center;border:2px solid #f5b53d;border-radius:24px;background:linear-gradient(135deg,#0b1530,#1a2340);box-shadow:0 0 18px #f5b53d44}.goda-post h2{margin:0 0 12px;font-size:28px;line-height:1.4;color:#f5ecd7}.goda-post p{margin:8px 0;font-size:18px;line-height:1.7;color:#e8dcc0}.goda-post a{color:#ffd76a}.goda-post .goda-sig{margin:6px 0 0;font-size:20px;color:#ffd76a}
-@media(max-width:760px){body{padding:8px 12px 24px}.goda-identity{flex-direction:column;gap:4px;padding:8px 15px;margin-bottom:12px}.goda-hero{height:64px}.goda-home strong{font-size:22px}.goda-source{font-size:13px}.goda-source strong{font-size:17px}#msgs,#progress{font-size:20px!important;margin:15px auto!important;padding:18px 14px}.btn{max-width:96%;font-size:17px}body>h1:first-of-type{font-size:15px}.goda-post h2{font-size:24px}.goda-post p{font-size:16px}}
-@media(prefers-reduced-motion:reduce){.goda-radar:after{animation:none}}
+ * afb857e) — same status-box behaviour, GODA WORLD palette.
+ *
+ * v6.0.2 — PERMANENT SCREEN / EGYPTIAN CINEMATIC IDENTITY (owner
+ * brief 2026-12-02): the chain page is a permanent screen, so it is
+ * now a full-screen cinematic scene, not a traditional HTML page.
+ * - Background: the Aswan world (assets/worlds/aswan.jpg — the Nile
+ *   + Aswan landmarks, already in the SW cache; added to the 10
+ *   AppCache manifests in v6.0.2) under a dark cinematic gradient.
+ * - Stage (g2all/index.html only, injected by host-identity.js):
+ *   drifting clouds, a slow gold light sweep, a Nile shimmer, and
+ *   the pharaoh hero (hero-idle.png) large at the right, breathing.
+ *   No 30-second journey replay — calm ambient motion only.
+ * - Logo: a large royal 3D GODA WORLD wordmark + THE EGYPTIAN
+ *   KINGDOM, in the normal flow under the top bar (never overlapping
+ *   the status messages).
+ * - Legacy design REMOVED: the blue boxes, the small boxed header,
+ *   the repeated gold rectangular borders and the solid blue
+ *   background are gone. #msgs/#progress are slim translucent
+ *   strips; .goda-post is a transparent bottom bar; the header is a
+ *   transparent status bar. Functional status elements and the
+ *   mandatory rights notices are KEPT.
+ * - Status accuracy: the page headline (body>h1) is set by
+ *   host-identity.js from the real GodaHost state (ready / not-ps4 /
+ *   unknown-firmware / unsupported) — the static "جهازك جاهز" title
+ *   is gone, so the headline can no longer contradict the engine
+ *   message. Engine messages (#msgs) are never hidden or altered.
+ * - Performance: CSS animations only (transform/opacity), no JS
+ *   animation loop, no canvas — the exploit chain keeps the CPU.
+ *   Ambient layers are hidden on narrow screens; all animation is
+ *   disabled under prefers-reduced-motion and by .goda-paused /
+ *   .goda-slow. ES5-era CSS only (no vars, no clamp(), no
+ *   backdrop-filter); -webkit- prefixes kept for legacy WebKit.
+ * The engine code is NOT styled by this file beyond the status text
+ * and controls. */
+html{min-height:100%;background:#0b1530;color:#f5ecd7}
+body{position:relative;display:flex;flex-direction:column;min-height:100vh;margin:0;padding:0 26px 16px;font-family:Tahoma,Arial,sans-serif;text-align:center;overflow-x:hidden;box-sizing:border-box;background:linear-gradient(180deg,rgba(4,8,20,.74) 0%,rgba(4,8,20,.48) 30%,rgba(4,8,20,.36) 55%,rgba(4,8,20,.66) 100%),url(worlds/aswan.jpg) center 30%/cover no-repeat #0b1530}
+body>*{position:relative;z-index:1}
+.goda-stage{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.goda-clouds,.goda-clouds:before,.goda-clouds:after{position:absolute}
+.goda-clouds{inset:0}
+.goda-clouds:before{content:'';top:6%;left:8%;width:46%;height:26%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(255,244,214,.13),transparent 70%);-webkit-animation:goda-drift 70s ease-in-out infinite alternate;animation:goda-drift 70s ease-in-out infinite alternate}
+.goda-clouds:after{content:'';top:16%;right:4%;width:38%;height:22%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(255,244,214,.10),transparent 70%);-webkit-animation:goda-drift 95s ease-in-out infinite alternate;animation:goda-drift 95s ease-in-out infinite alternate}
+.goda-rays{position:absolute;top:-12%;left:-20%;width:140%;height:64%;background:linear-gradient(115deg,transparent 32%,rgba(245,181,61,.10) 50%,transparent 68%);-webkit-transform:skewX(-12deg);transform:skewX(-12deg);-webkit-animation:goda-ray 45s ease-in-out infinite alternate;animation:goda-ray 45s ease-in-out infinite alternate}
+.goda-water{position:absolute;left:0;right:0;bottom:0;height:26%;background:linear-gradient(180deg,transparent,rgba(180,220,255,.09));-webkit-animation:goda-water 6s ease-in-out infinite alternate;animation:goda-water 6s ease-in-out infinite alternate}
+.goda-hero-stage{position:absolute;right:3%;bottom:0;height:56vh;max-height:560px;width:auto;filter:drop-shadow(0 0 18px rgba(245,181,61,.35));-webkit-animation:goda-breathe 4.5s ease-in-out infinite;animation:goda-breathe 4.5s ease-in-out infinite}
+.goda-identity{direction:rtl;display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1200px;width:100%;margin:0 auto;padding:16px 6px 4px;background:none;border:0;border-radius:0;box-shadow:none}
+.goda-hero{height:64px;width:auto;flex:none;filter:drop-shadow(0 0 10px #f5b53d66)}
+.goda-home{display:block;text-decoration:none;color:#f5b53d}
+.goda-home strong{display:block;font-size:26px;letter-spacing:2px}
+.goda-home small{display:block;font-size:11px;letter-spacing:3px;color:#d8c9a3}
+.goda-source{max-width:440px;line-height:1.75;color:#e8dcc0;font-size:14px}
+.goda-source p{margin:6px 0}
+.goda-source strong{color:#ffd76a;font-size:19px}
+.goda-source a{display:inline-block;color:#ffe9a8;text-decoration:underline}
+.goda-radar{position:relative;display:inline-block;width:42px;height:42px;border:2px solid #f5b53d;border-radius:50%;box-shadow:0 0 15px #f5b53d66;vertical-align:middle;margin-left:9px}
+.goda-radar:after{content:'';position:absolute;inset:5px;border-top:2px solid #ffe9a8;border-right:2px solid #f5b53d;border-radius:50%;-webkit-animation:goda-radar 2s linear infinite;animation:goda-radar 2s linear infinite}
+.goda-page-g2all .goda-identity .goda-hero,.goda-page-g2all .goda-identity .goda-home{display:none}
+.goda-page-g2all .goda-identity{justify-content:flex-start}
+.goda-page-g2all .goda-source{display:flex;align-items:center;gap:14px;max-width:none;flex:1;text-align:right}
+.goda-page-g2all .goda-source p{margin:0;font-size:13px}
+.goda-page-g2all .goda-source strong{white-space:nowrap}
+.goda-logo{text-align:center;margin:2vh auto 0}
+.goda-logo-word{display:block;font-size:76px;font-weight:bold;letter-spacing:5px;line-height:1.05;color:#f5b53d;background:linear-gradient(180deg,#ffe9a8 0%,#f5b53d 45%,#c9930f 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 4px 10px rgba(0,0,0,.55))}
+.goda-logo-sub{display:block;font-size:15px;letter-spacing:10px;color:#e8dcc0;margin-top:6px;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+h1{font-family:Tahoma,Arial,sans-serif;line-height:1.65;overflow-wrap:break-word}
+body>h1:first-of-type{font-size:30px;margin:12px auto 0;color:#ffd76a;text-shadow:0 2px 8px rgba(0,0,0,.7)}
+body[data-goda-state="not-ps4"]>h1:first-of-type{color:#ffb26a}
+body[data-goda-state="unknown"]>h1:first-of-type{color:#ffcf7a}
+body[data-goda-state="unsupported"]>h1:first-of-type{color:#ff9a86}
+#msgs,#progress{position:relative;max-width:640px;box-sizing:border-box;margin:16px auto!important;padding:16px 20px;font-size:22px!important;line-height:1.8;border:0;border-radius:6px;background:linear-gradient(180deg,rgba(4,8,20,.68),rgba(4,8,20,.52));color:#f5ecd7;text-shadow:0 1px 3px rgba(0,0,0,.8);overflow-wrap:break-word}
+#msgs:empty{min-height:80px}
+.btn{font-family:Tahoma,Arial,sans-serif;background:linear-gradient(110deg,#7a5a1a,#3d2a6b);border:1px solid #f5b53d;color:white;border-radius:12px;min-height:48px;height:auto;padding:9px 14px;box-shadow:0 0 10px #f5b53d33}
+.btn:hover,.btn:focus{background:linear-gradient(110deg,#a8842a,#5a3d8a);outline:2px solid #ffe9a8;outline-offset:3px}
+a:focus,button:focus{outline:2px solid #ffe9a8;outline-offset:4px}
+body>h1:last-of-type{font-size:14px;line-height:1.9;margin-top:28px!important}
+hr{border:0;border-top:1px solid rgba(201,162,39,.5);max-width:950px}
+.goda-page-g2all hr{display:none}
+.goda-post{max-width:900px;margin:auto auto 0;padding:16px 12px 8px;text-align:center;background:none;border:0;border-radius:0;box-shadow:none}
+.goda-page-g2all .goda-post h2{display:none}
+.goda-post h2{margin:0 0 12px;font-size:28px;line-height:1.4;color:#f5ecd7}
+.goda-post p{margin:8px 0;font-size:15px;line-height:1.7;color:#e8dcc0;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.goda-post a{color:#ffd76a}
+.goda-post .goda-sig{margin:6px 0 0;font-size:19px;color:#ffd76a}
+@-webkit-keyframes goda-radar{to{-webkit-transform:rotate(360deg);transform:rotate(360deg)}}
+@keyframes goda-radar{to{-webkit-transform:rotate(360deg);transform:rotate(360deg)}}
+@-webkit-keyframes goda-breathe{0%,100%{-webkit-transform:translateY(0) scale(1);transform:translateY(0) scale(1)}50%{-webkit-transform:translateY(-7px) scale(1.012);transform:translateY(-7px) scale(1.012)}}
+@keyframes goda-breathe{0%,100%{-webkit-transform:translateY(0) scale(1);transform:translateY(0) scale(1)}50%{-webkit-transform:translateY(-7px) scale(1.012);transform:translateY(-7px) scale(1.012)}}
+@-webkit-keyframes goda-drift{from{-webkit-transform:translateX(-30px);transform:translateX(-30px)}to{-webkit-transform:translateX(30px);transform:translateX(30px)}}
+@keyframes goda-drift{from{-webkit-transform:translateX(-30px);transform:translateX(-30px)}to{-webkit-transform:translateX(30px);transform:translateX(30px)}}
+@-webkit-keyframes goda-ray{from{-webkit-transform:skewX(-12deg) translateX(-6%);transform:skewX(-12deg) translateX(-6%)}to{-webkit-transform:skewX(-12deg) translateX(6%);transform:skewX(-12deg) translateX(6%)}}
+@keyframes goda-ray{from{-webkit-transform:skewX(-12deg) translateX(-6%);transform:skewX(-12deg) translateX(-6%)}to{-webkit-transform:skewX(-12deg) translateX(6%);transform:skewX(-12deg) translateX(6%)}}
+@-webkit-keyframes goda-water{from{opacity:.4}to{opacity:.85}}
+@keyframes goda-water{from{opacity:.4}to{opacity:.85}}
+@media(min-width:1900px){.goda-logo-word{font-size:104px}.goda-hero-stage{height:60vh;max-height:600px}body>h1:first-of-type{font-size:36px}#msgs,#progress{font-size:24px!important}}
+@media(max-height:760px){.goda-logo{margin-top:0}body>h1:first-of-type{margin-top:4px}#msgs,#progress{margin-top:10px!important;margin-bottom:10px!important;padding:12px 16px}.goda-post{padding-top:10px}}
+@media(max-width:760px){body{padding:0 12px 14px}.goda-identity{padding:10px 2px 2px}.goda-hero{height:48px}.goda-home strong{font-size:22px}.goda-source{font-size:13px}.goda-source strong{font-size:17px}.goda-clouds,.goda-rays,.goda-water{display:none}.goda-hero-stage{height:36vh;right:-24px;opacity:.38}.goda-logo-word{font-size:44px;letter-spacing:3px}.goda-logo-sub{font-size:11px;letter-spacing:6px}body>h1:first-of-type{font-size:22px}#msgs,#progress{font-size:17px!important;margin:12px auto!important;padding:14px}.btn{max-width:96%;font-size:17px}.goda-post h2{font-size:24px}.goda-post p{font-size:14px}.goda-page-g2all .goda-source{flex-wrap:wrap;gap:8px}}
+@media(prefers-reduced-motion:reduce){.goda-radar:after,.goda-clouds:before,.goda-clouds:after,.goda-rays,.goda-water,.goda-hero-stage{-webkit-animation:none;animation:none}}
 .goda-paused *,.goda-paused *:before,.goda-paused *:after{animation-play-state:paused!important}
 .goda-slow *,.goda-slow *:before,.goda-slow *:after{animation-play-state:paused!important}
