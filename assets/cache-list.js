@@ -18,23 +18,20 @@
  * manifests so they work offline on the PS4. The SW file list is
  * unchanged (both images were already cached); only the version
  * string moves to v6.0.1 so the SW picks up the new host files.
- * v6.0.2: CINEMATIC IDENTITY ON THE CHAIN PAGE (owner brief
- * 2026-12-02: the v6.0.1 chain page was still a small header on a
- * blue page of boxes). g2all/index.html is now a full-screen
- * cinematic scene: the Aswan world (assets/worlds/aswan.jpg) as
- * the page background, an ambient stage (clouds, gold light sweep,
- * Nile shimmer, large breathing pharaoh hero) and a royal 3D logo
- * injected by assets/host-identity.js; the blue boxes and repeated
- * gold borders are gone; the page headline is set from the real
- * GodaHost state (no static "جهازك جاهز" claim). The Aswan image
- * is added to the 10 AppCache manifests so the scene works offline
- * on the PS4. The SW file list is unchanged (aswan.jpg and the host
- * files were already cached); only the version string moves to
- * v6.0.2 so the SW picks up the new host files.
+ * v6.0.3: AMBIENT MOTION (owner report 2026-12-02 ~20:46 EET,
+ * screenshots: the v6.0.2 scene looked frozen on his desktop —
+ * "ثابتة زي غير متحركة"). Measured: the animations ran, but the
+ * hero moved only ~4px and the clouds ~1px in 4.5s — invisible to
+ * the eye. Motion strengthened in host-theme.css (hero -16px /
+ * scale 1.03, clouds ±140px in 40s/55s, sweep ±18% in 26s, shimmer
+ * .15-.75 in 4s) + 4 golden dust motes (.goda-dust, injected by
+ * host-identity.js). No new assets; the SW file list is unchanged;
+ * only the version string moves to v6.0.3 so the SW picks up the
+ * new host files. The manifest comment moves to v6.0.3 as well.
  * Audio unchanged from v5.0.0 (original Retro Orchestral + Chiptune).
  * Mario audio system only (owner decision 2026-11-29).
  * No recitation in this project; the recitation stays in MOHANDSCO only. */
-var GODA_UI_VERSION="v6.0.2";
+var GODA_UI_VERSION="v6.0.3";
 var GODA_UI_FILES=["index.html", "status.html", "offline.html", "error.html", "about.html", "source-menu.html", "404.html", "assets/world.css", "assets/world.js", "assets/audio.js", "assets/cache-list.js", "assets/brand-config.json", "assets/host.js", "assets/host-theme.css", "assets/host-identity.js", "assets/worlds/pyramids.jpg", "assets/worlds/citadel.jpg", "assets/worlds/bibliotheca.jpg", "assets/worlds/qaitbay.jpg", "assets/worlds/tower.jpg", "assets/worlds/abusimbel.jpg", "assets/worlds/aswan.jpg", "assets/hero/hero-idle.png", "assets/hero/hero-run1.png", "assets/hero/hero-run2.png", "assets/hero/hero-jump.png", "assets/hero/hero-land.png", "assets/hero/hero-celebrate.png", "assets/hero/hero-portrait.png"];
 var GODA_MARIO_AUDIO_ENABLED=true;
 var GODA_AUDIO_FILES=["assets/audio/music.mp3", "assets/audio/sfx-jump.mp3", "assets/audio/sfx-coin.mp3", "assets/audio/sfx-stomp.mp3", "assets/audio/sfx-win.mp3", "assets/audio/sfx-lose.mp3", "assets/audio/sfx-load.mp3", "assets/audio/sfx-select.mp3", "assets/audio/sfx-confirm.mp3", "assets/audio/sfx-transition.mp3", "assets/audio/sfx-arrival.mp3"];
