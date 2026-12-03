@@ -39,3 +39,11 @@
 .detail .host-note{display:block;font-size:11px;color:#e8d7b9;margin-top:6px;line-height:1.6}
 .final-status .host-launch{margin:0 0 12px}
 @media(max-width:700px){.hero-shot{width:92px;margin:4px 0 8px 10px}}
+
+/* ---- GODA WORLD v6.1.0: cinematic kill-switch / static fallback ----
+   When the cinematic is disabled (?nocine=1, paint errors, no 2D
+   context) the canvas hides and the world shows the static Aswan
+   scene behind the UI — the UI (device status, activation button,
+   audio, links) keeps working on top of it. */
+#world.cine-off{background:#123c62 url(assets/worlds/aswan.jpg) center/cover no-repeat}
+#world.cine-off .scenery{display:none}
