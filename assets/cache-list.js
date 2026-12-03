@@ -44,7 +44,7 @@
  * Audio unchanged from v5.0.0 (original Retro Orchestral + Chiptune).
  * Mario audio system only (owner decision 2026-11-29).
  * No recitation in this project; the recitation stays in MOHANDSCO only. */
-var GODA_UI_VERSION="v6.1.0";
+var GODA_UI_VERSION="v6.2.0";
 var GODA_UI_FILES=["index.html", "status.html", "offline.html", "error.html", "about.html", "source-menu.html", "404.html", "assets/world.css", "assets/world.js", "assets/audio.js", "assets/cache-list.js", "assets/brand-config.json", "assets/host.js", "assets/host-theme.css", "assets/host-identity.js", "assets/worlds/pyramids.jpg", "assets/worlds/citadel.jpg", "assets/worlds/bibliotheca.jpg", "assets/worlds/qaitbay.jpg", "assets/worlds/tower.jpg", "assets/worlds/abusimbel.jpg", "assets/worlds/aswan.jpg", "assets/hero/hero-idle.png", "assets/hero/hero-run1.png", "assets/hero/hero-run2.png", "assets/hero/hero-jump.png", "assets/hero/hero-land.png", "assets/hero/hero-celebrate.png", "assets/hero/hero-portrait.png"];
 var GODA_MARIO_AUDIO_ENABLED=true;
 var GODA_AUDIO_FILES=["assets/audio/music.mp3", "assets/audio/sfx-jump.mp3", "assets/audio/sfx-coin.mp3", "assets/audio/sfx-stomp.mp3", "assets/audio/sfx-win.mp3", "assets/audio/sfx-lose.mp3", "assets/audio/sfx-load.mp3", "assets/audio/sfx-select.mp3", "assets/audio/sfx-confirm.mp3", "assets/audio/sfx-transition.mp3", "assets/audio/sfx-arrival.mp3"];

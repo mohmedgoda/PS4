@@ -44,9 +44,13 @@
  * .goda-slow. ES5-era CSS only (no vars, no clamp(), no
  * backdrop-filter); -webkit- prefixes kept for legacy WebKit.
  * The engine code is NOT styled by this file beyond the status text
- * and controls. */
-html{min-height:100%;background:#0b1530;color:#f5ecd7}
-body{position:relative;display:flex;flex-direction:column;min-height:100vh;margin:0;padding:0 26px 16px;font-family:Tahoma,Arial,sans-serif;text-align:center;overflow-x:hidden;box-sizing:border-box;background:linear-gradient(180deg,rgba(4,8,20,.74) 0%,rgba(4,8,20,.48) 30%,rgba(4,8,20,.36) 55%,rgba(4,8,20,.66) 100%),url(worlds/aswan.jpg) center 30%/cover no-repeat #0b1530}
+ * and controls.
+ * v6.2.0 — BRANDED FALLBACK: the ultimate background layer under the
+ * Aswan image is the identity gradient (deep blue/purple) on html
+ * and body, so a failed world/hero image never leaves a black page —
+ * the brand header/footer stay visible on a branded background. */
+html{min-height:100%;background:linear-gradient(180deg,#123c62 0%,#2c2352 55%,#4a2d6b 100%);color:#f5ecd7}
+body{position:relative;display:flex;flex-direction:column;min-height:100vh;margin:0;padding:0 26px 16px;font-family:Tahoma,Arial,sans-serif;text-align:center;overflow-x:hidden;box-sizing:border-box;background:linear-gradient(180deg,rgba(4,8,20,.74) 0%,rgba(4,8,20,.48) 30%,rgba(4,8,20,.36) 55%,rgba(4,8,20,.66) 100%),url(worlds/aswan.jpg) center 30%/cover no-repeat,linear-gradient(180deg,#123c62 0%,#2c2352 55%,#4a2d6b 100%)}
 body>*{position:relative;z-index:1}
 .goda-stage{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 .goda-clouds,.goda-clouds:before,.goda-clouds:after{position:absolute}
