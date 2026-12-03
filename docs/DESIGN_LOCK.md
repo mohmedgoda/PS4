@@ -61,6 +61,91 @@ Design source: GODA_WORLD_V4_MUSE_DESIGN.zip (reference package). Canvas-drawn P
 - Audio UNCHANGED from v5.0.0 (original 32s Retro Orchestral + Chiptune + 10 SFX) — the update-pack brief allows keeping it, and the v5.1 mandate is visual-only. brand-config.json updated (7 worlds, hero sprite files, Egyptian theme). Cache v5.1.0: 24 UI + 11 audio = 35 files.
 - No settings/game pages restored (deliberately deleted in v3; the update-pack brief's generic page list does not override the owner's standing decision). No services section (none exists; personal edition, services []). MOHANDSCO untouched. No engines/payloads modified. No fake progress: the journey bar is cinematic progress only.
 
+## v5.2.0 — FUNCTION FIRST (2026-11-30)
+Scope correction, not a redesign: the project is a cinematic interface with device-version detection, NOT a game and NOT a host. The Egyptian design (7 worlds, 3D hero, music, identity) is a visual layer over the core functions and must never delay or disrupt them. No gameplay, no level selection, no jump/movement buttons, no scoring, no attempts counter, no game menus, no traditional settings panel, no forced waiting for the cinematic.
+Changes: (1) STATUS FIRST — the final plaque's device text is set at load (was gated behind the 30s hold); a "الحالة" link was added to the footer of all 7 pages so the full status page is one tap away from load; the status page no longer plays a 'win' sound for mere firmware detection (plain 'confirm' only). (2) PERFORMANCE — world images load lazily (current + next only; the old PS4 WebKit decoded all 7 JPEGs up front); a real PS4 browser starts in the COMPAT lightweight mode (was 'balanced'); in COMPAT the canvas paints every other frame (~30fps) and the quality engine counts only painted frames. (3) Cache v5.2.0 (same 35 files). MOHANDSCO untouched. Backup: ~/workspace/goda-world/backups/goda-world-v5.1-101f7eb/.
+
+## v5.3.0 — PHARAOH EDITION (2026-11-30)
+Final project correction (owner brief 2026-11-30 23:21 EET): the audit finding is accepted — GODA WORLD was a cinematic-only interface and the GoldHEN function never existed; the missing function is NOT treated as a fix or a restoration. Visual update from the owner's V2 pack (GODA_WORLD_PHARAOH_V2_MUSE_LIGHT): the pharaoh hero REPLACES the old hero completely — transparent PNGs, 6 poses (idle / run1 / run2 / jump / land / celebrate) + portrait; the run is a real 2-frame cycle (frames swap at the bob's foot-strike); land and celebrate are real sprites. The 7 worlds are UNCHANGED — the V2 pack's world images are pixel-identical to the v5.1 masters (mean abs diff 0.62–0.81/255, JPEG noise only), so the current world JPGs were kept. FUNCTION LOCK (§02): the status page gains a functions-status panel — live status for the available functions (offline cache via the SW report, audio via a load check) and GoldHEN / activation recorded as NOT AVAILABLE. FUNCTION FIRST preserved (status at load, PS4 COMPAT start, lazy worlds, no 'win' for detection). Cache v5.3.0: 26 UI + 11 audio = 37 files. MOHANDSCO untouched. Backup: ~/workspace/goda-world/backups/goda-world-v5.2-d3fb946/.
+
+## v6.0.0 — HOST EDITION (2026-12-02)
+Owner order 2026-12-02 11:13 EET — REVERSES the 30 Nov 2026 decision (do NOT build the host function): build the host function into GODA WORLD. Same design (7 Egyptian worlds, pharaoh hero, ~30s cinematic, Mario audio); same features as MOHANDSCO exactly (firmware detection + routing + exploit chain + GoldHEN activation + payload menu). Engine copied byte-identical from the owner's MOHANDSCO repo (work/mohandsco-v9-phase2, HEAD afb857e): g2all/ (PSFree/Lapse 7.00-9.60, Lapse 10.00-11.52, afterglow 12.00-14.02, GoldHEN v2.4b18.14) + 505/ + 672/ + 672goldhen/ + 900goldhen/ + 900v3/ (per-firmware payload menus, "خيارات متقدمة (تقنية)") + restore/ — 305 files, ~60 MB. Engine code NOT modified. Presentation only re-skinned: assets/host.js (GodaHost classifier — same 37 versions/methods as MOHANDSCO device.js, relative /PS4/ targets), assets/host-theme.css + assets/host-identity.js (GODA WORLD header/badge/watchdog for the chain pages), absolute /MOHANDSCO/ paths rewritten to relative paths in 31 engine files, manifests' 9 MOHANDSCO asset lines replaced by the 3 GODA WORLD presentation files (the 6 MOHANDSCO brand/font assets dropped; ../img.jpg + ../style.css removed — host-theme.css covers the styling). g2all/index.html: title + post section re-skinned to GODA WORLD (no MOHANDSCO services/contacts/logo). Activation UI (world.js): the "ابدأ التفعيل" button appears in the intro as soon as a supported firmware is detected (status-first, no waiting for the 30s cinematic; it stays visible through the dim phase and fades with .intro.done at 30s, when the final plaque carries its own button); the status page functions panel shows the LIVE activation state (ready / not-PS4 / unknown-firmware / unsupported) with the method label; the sources page carries the engine credits + the AGPL-3.0 PSFree notice. No fake success: the button starts the chain; the result is unverified until the device confirms it. Cache v6.0.0: 29 UI + 11 audio = 40 files via the service worker; the engine is cached via its own AppCache manifests (the SW passes engine requests through untouched). MOHANDSCO untouched (its repo/branches/releases never modified). Backup: ~/workspace/goda-world/backups/goda-world-v5.3-b9bee63/.
+
+## v6.0.1 — EGYPTIAN IDENTITY ON THE CHAIN PAGES (2026-12-02)
+Owner report 2026-12-02 ~12:58 EET (real-PS4 screenshot): the v6.0.0 chain page (g2all/index.html) showed text-only identity — wordmark + radar ring + signature, no hero, no world background, no logo image; the page looked like a plain blue host page, not GODA WORLD. Fix (presentation only, engine code untouched): assets/host-identity.js now injects the pharaoh hero (assets/hero/hero-idle.png, 84px in the header, 64px on narrow screens) into the identity header on all 14 chain pages; assets/host-theme.css paints the pyramids world (assets/worlds/pyramids.jpg) faintly behind the header under a dark overlay (readability preserved). Both images are listed in the presentation CACHE section of all 10 AppCache manifests (g2all/*.manifest x5 + 505/672/672goldhen/900goldhen/900v3 cache.manifest) so they work offline on the PS4; the manifest comment is bumped to v6.0.1, which triggers one AppCache re-download on the next cache-page visit. Cleanup in the same change: the dead .mohandsco-post / .mohandsco-logo / .mohandsco-identity CSS rules were removed from g2all/index.html's inline <style> (the v6.0 "zero MOHANDSCO refs" check only covered /MOHANDSCO/ paths and Arabic مهندسكو — Latin class names slipped through); the only kept rule is the max-height:760px tightening for h1/#msgs/hr, and the duplicate host-theme.css <link> was removed. Cache v6.0.1: 29 UI + 11 audio = 40 files via the service worker (file list unchanged — both images were already cached); only the version string moves so the SW picks up the new host files. MOHANDSCO untouched. Real-PS4 activation PROVEN the same day (GoldHEN v2.4b18.14 Loaded on PS4 11.00, user screenshot) — the v6.0.0 "not proven" caveat is closed for 11.00. Backup: ~/workspace/goda-world/backups/goda-world-v6.0-af65a4b/.
+
+## v6.0.2 — CINEMATIC IDENTITY (2026-12-02, owner brief: PERMANENT SCREEN)
+
+Owner report: the v6.0.1 chain page was still a small header on a blue
+page of boxes; the screen stays in front of the user for a long time and
+must be the strongest visual screen in the project. Target page:
+g2all/index.html only. Backup: backups/goda-world-v6.0.1-0bf6e3a/
+(diff-identical, 371 files).
+
+CHANGES (presentation only; engine code untouched):
+- Full-screen Aswan world (assets/worlds/aswan.jpg — the Nile + Aswan
+  landmarks) as the page background under a dark cinematic gradient.
+- Ambient stage (g2all only, injected by host-identity.js): drifting
+  clouds, a slow gold light sweep, a Nile shimmer, and the pharaoh
+  hero (hero-idle.png) large at the right, breathing. CSS animations
+  only (transform/opacity), no JS loop, no canvas — the exploit chain
+  keeps the CPU. Ambient layers hidden on narrow screens; all
+  animation off under prefers-reduced-motion and .goda-paused/.goda-slow.
+- Royal 3D logo (GODA WORLD wordmark + THE EGYPTIAN KINGDOM) in the
+  normal flow under the top bar — never overlapping the status messages.
+- Legacy design REMOVED: the blue boxes, the small boxed header, the
+  repeated gold rectangular borders and the solid blue background are
+  gone. #msgs/#progress are slim translucent strips; .goda-post is a
+  transparent bottom bar (h2 hidden on g2all); the header is a
+  transparent status bar. Functional status elements and the mandatory
+  rights notices are KEPT.
+- STATUS ACCURACY (§06): the static "GODA WORLD | جهازك جاهز" title and
+  headline are gone (neutral "GODA WORLD" fallback). host-identity.js
+  sets document.title and the page headline from the real GodaHost
+  state: ready → "جهازك جاهز"; not-ps4 → "افتح الموقع من متصفح جهاز
+  PS4"; unknown-firmware → "إصدار الجهاز غير معلن"; unsupported →
+  "الإصدار غير مدعوم". Engine messages in #msgs are never hidden or
+  altered. The inline <style> block was removed from g2all/index.html
+  (its job moved to host-theme.css).
+- aswan.jpg added to the presentation CACHE section of all 10 AppCache
+  manifests (+421 KB offline cache; triggers one re-download on the
+  next cache-page visit). SW file list unchanged (v6.0.2 version only).
+
+FILES CHANGED vs v6.0.1: assets/host-theme.css, assets/host-identity.js,
+assets/cache-list.js, assets/brand-config.json, g2all/index.html, the 10
+manifests, docs/DESIGN_LOCK.md, README_AR.md, SHA256SUMS.
+
+## v6.0.3 — AMBIENT MOTION (2026-12-02, owner report ~20:46 EET)
+
+Owner report (screenshots, desktop Chrome): the v6.0.2 scene looked
+frozen — "ثابتة زي غير متحركة". MEASURED (Playwright, 1280x720,
+PS4 11.00 UA): the animations ran, but the hero moved only ~4px and
+the clouds ~1px in 4.5s — invisible to the eye. The v6.0.2 ranges
+were too small/slow (breathe -7px/1.012 in 4.5s, drift ±30px in
+70s/95s, sweep ±6% in 45s). Backup: backups/goda-world-v6.0.2-844132d/
+(diff-identical, 371 files).
+
+CHANGES (presentation only; engine code untouched; g2all/index.html
+unchanged):
+- Hero breathing: translateY(-16px) scale(1.03) in 3.6s (was -7px /
+  1.012 in 4.5s) — clearly visible on a ~400px hero.
+- Clouds: ±140px in 28s/38s linear (was ±30px in 70s/95s
+  ease-in-out), blobs slightly stronger (.17/.14 opacity).
+- Gold sweep: ±18% in 26s (was ±6% in 45s), band stronger (.16).
+- Nile shimmer: opacity .15-.75 in 4s (was .4-.85 in 6s).
+- NEW: 4 golden dust motes (.goda-dust spans, injected into the
+  stage by host-identity.js) rising ~130px over the Nile, 12-18s
+  staggered. Transform/opacity CSS only — no JS loop, no canvas.
+- Dust hidden on narrow screens (like the other ambient layers) and
+  disabled under prefers-reduced-motion / .goda-paused / .goda-slow.
+- No new assets; manifest comment bumped to v6.0.3 (triggers one
+  AppCache re-download on the next cache-page visit); SW version
+  v6.0.3.
+
+FILES CHANGED vs v6.0.2: assets/host-theme.css, assets/host-identity.js,
+assets/cache-list.js, assets/brand-config.json, the 10 manifests,
+docs/DESIGN_LOCK.md, README_AR.md, SHA256SUMS.
+
 ## v6.1.0 — SEAMLESS EGYPTIAN CINEMA (2026-12-03)
 
 - One continuous camera: camZoom/camPan are pure functions of elapsed time only. The old drift depended on the world index k and jumped at every boundary; the new camera never jumps and never stops (dolly bump inside each 1.2s blend starts and ends at 0). End frame of world N is the visual start of world N+1: same hero, same ground line (0.80), same camera, crossfaded lighting.
@@ -70,3 +155,7 @@ Design source: GODA_WORLD_V4_MUSE_DESIGN.zip (reference package). Canvas-drawn P
 - Timeline unchanged: 7 worlds x 4s inside 30s, blends inside the 30s, ambient motion after arrival. No new assets. Engine files untouched (only the 10 manifest version comments moved to v6.1.0). MOHANDSCO untouched. Not a game; no selectable levels, points, or character controls.
 - Honest limit: single-JPEG worlds — no true multi-plane parallax (no separate foreground/background art); the match cut is shared ground line + shared hero + shared continuous camera + crossfaded lighting, not a morph between photographs. 30 FPS COMPAT is a local target, unproven on real PS4 hardware until the owner's test.
 - Refinement within v6.1.0: per-world camera keyframes (ZOOM_KEYS/PAN_KEYS, shared boundary values + smoothstep interpolation — each world has its own push/weave/rise), per-world haze tint (HAZE_TINT), obstacles crossfade with the worlds during blends.
+
+## v6.1.1 — DESIGN LOCK SYNC (2026-12-03, docs only)
+
+- Docs-only fix: the v6.1.0 upload replaced docs/DESIGN_LOCK.md with a copy that was missing the v5.2.0–v6.0.3 sections. This version restores the full history (v2.1 → v6.0.3) from the deploy tree and keeps the v6.1.0 section above. No site code changed; the site still reports v6.1.0. SHA256SUMS regenerated (370 entries).
