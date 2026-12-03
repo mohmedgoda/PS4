@@ -1,4 +1,22 @@
-/* GODA WORLD — The Egyptian Kingdom v6.0.0 (HOST EDITION).
+/* GODA WORLD — The Egyptian Kingdom v6.1.0 (SEAMLESS EGYPTIAN CINEMA).
+ * v6.1.0: SEAMLESS EGYPTIAN CINEMA (owner brief 2026-12-03) — the home
+ * journey is now ONE continuous camera: camZoom/camPan are pure
+ * functions of elapsed time (the old drift depended on the world
+ * index and jumped at every boundary); lighting crossfades with the
+ * worlds during the 1.2s blends; a horizon haze layer drifts at half
+ * camera speed (depth); particles carry a far/near depth; the
+ * cinematic is isolated from every UI function (kill-switch
+ * ?nocine=1, auto-disable after 3 paint errors, null-context guard)
+ * and the next world preloads two ahead. Refinement: per-world
+ * camera keyframes (each world has its own push/weave/rise, shared
+ * boundary values so continuity is guaranteed), per-world haze tint,
+ * and obstacles crossfade with the worlds during blends.
+ * Timeline unchanged (7 x 4s
+ * inside 30s, blends inside the 30s, ambient motion after arrival).
+ * Honest limit: the worlds are single JPEGs — there is no true
+ * multi-plane parallax (no separate foreground/background art); the
+ * match cut is a shared ground line + shared hero + shared continuous
+ * camera + crossfaded lighting, not a morph between photographs.
  * v6.0.0: HOST EDITION — the host function is BUILT (owner order
  * 2026-12-02, reversing the 30 Nov 2026 "do NOT build" decision).
  * Same design (7 Egyptian worlds, pharaoh hero, ~30s cinematic,
@@ -62,6 +80,20 @@ scene='home',portrait=false,
 reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches,
 doc=document;
 var GROUND=0.80,RUN=150,BOUNDS=[2,6,10,14,18,22,26,30];
+/* v6.1.0 CINEMATIC ISOLATION: the cinematic is a visual layer only.
+   ?nocine=1 kills it (static Aswan fallback); ?cinefail=1 makes
+   paint() throw (QA hook for the auto-disable path); after 3 paint
+   errors the engine disables itself. The UI (device status, host
+   button, audio, links, SW) never depends on the cinematic. */
+var cineOff=false,cineErr=0,cineErrorReason='',lastCam={zoom:1,pan:0,world:0,blend:0,from:-1};
+var qs={};try{(location.search||'').replace(/[?&]+([^=&]+)=([^&]*)/gi,function(m,a,b){qs[a]=decodeURIComponent(b)})}catch(e){}
+var noCine=qs.nocine==='1',cineFail=qs.cinefail||'';
+function disableCinematic(reason){
+  if(cineOff)return;
+  cineOff=true;cineErrorReason=reason;
+  try{var w=$('world');if(w)w.className+=' cine-off';}catch(e){}
+  try{if(c)c.style.display='none';}catch(e){}
+}
 var WORLDS=[
  {id:'pyramids',name:'CHAPTER I — PYRAMIDS OF GIZA',desc:'THE ADVENTURE BEGINS',img:'assets/worlds/pyramids.jpg',particle:'sand',theme:'sand'},
  {id:'citadel',name:'CHAPTER II — CAIRO CITADEL',desc:'THE HEART OF CAIRO',img:'assets/worlds/citadel.jpg',particle:'lantern',theme:'stone'},
@@ -96,6 +128,45 @@ function ambT(){return Math.max(0,(nowMs()-t0)/1000)}
 function worldK(e){return e<6?0:(e<10?1:(e<14?2:(e<18?3:(e<22?4:(e<26?5:6)))))}
 function blendF(e){for(var i=1;i<7;i++){var b=BOUNDS[i];if(e>=b-1.2&&e<b)return smooth((e-(b-1.2))/1.2)}return 0}
 function blendFrom(e){for(var i=1;i<7;i++){var b=BOUNDS[i];if(e>=b-1.2&&e<b)return i-1}return -1}
+
+/* ---------- v6.1.0 SEAMLESS CAMERA ----------
+   The camera is ONE continuous timeline — pure functions of elapsed
+   time only. The old drift used sin(t*0.05+k): at every boundary k
+   changed and the background visibly jumped. camPan never depends on
+   the world index; camZoom is continuous (intro pull-back, gentle
+   push through the journey, final rise) plus a small dolly bump that
+   starts and ends at 0 inside every blend window, so the camera
+   never stops and never jumps — the end frame of one world IS the
+   visual start of the next (same hero, same ground line, same
+   camera, crossfaded light). ---------- */
+function camZoom(e){
+  var z=keyAt(ZOOM_KEYS,e);
+  var f=blendF(e);
+  if(f>0)z+=0.015*Math.sin(Math.PI*f);
+  return z;
+}
+function camPan(e,t){return keyAt(PAN_KEYS,e)+10*Math.sin(t*0.05)}
+/* Per-world camera signatures (v6.1.0 refinement): each world has its
+   own camera direction — pyramids push in, citadel widens, bibliotheca
+   pushes toward the sea, qaitbay pulls back to the horizon, the tower
+   rises to the panorama, abusimbel pushes between the statues, aswan
+   rises to the finale. Continuity is guaranteed by construction: the
+   keys share their values at every boundary and the interpolation is
+   smoothstep, so the end frame of one world IS the start of the
+   next — no jump is possible. */
+var ZOOM_KEYS=[[0,1.10],[2,1.00],[6,1.05],[10,1.02],[14,1.04],[18,1.01],[22,1.08],[26,1.03],[30,1.06]];
+var PAN_KEYS=[[0,0],[2,-8],[6,10],[10,-6],[14,14],[18,-10],[22,8],[26,-4],[30,6]];
+function keyAt(keys,e){
+  for(var i=1;i<keys.length;i++){
+    if(e<=keys[i][0]){var u=(e-keys[i-1][0])/(keys[i][0]-keys[i-1][0]);return keys[i-1][1]+(keys[i][1]-keys[i-1][1])*smooth(u);}
+  }
+  return keys[keys.length-1][1];
+}
+/* Per-world haze tint (v6.1.0 refinement): the horizon haze takes the
+   world's own light — sea blue at the bibliotheca, dusk purple at the
+   tower — so the haze crossfades with the worlds instead of staying
+   one gold for every scene. */
+var HAZE_TINT={sand:[255,233,168],stone:[255,217,168],marble:[191,227,255],rock:[220,232,244],dusk:[217,184,255],gold:[255,233,168],nubian:[255,201,217]};
 
 /* ---------- pre-rendered world images + hero sprites ----------
    v5.2.0 FUNCTION FIRST: lazy-load — only the current world is loaded
@@ -189,49 +260,80 @@ function drawWorld(k,alpha,drift){
   var im=imgs[k];
   g.save();g.globalAlpha=alpha;
   if(im&&im._ok&&im.naturalWidth){
-    var z=(quality==='compat')?1.0:1.06,dx=drift*14;
+    var z=(quality==='compat')?1.0:1.06;
     var dw=W*z,dh=H*z,top=Math.round(H*GROUND)-0.80*dh;
+    /* v6.1.0: drift is now camera pan in pixels — clamp it to the
+       zoom margin so the image never slides past the canvas edge
+       (in COMPAT the margin is 0, so the pan is 0 there; the camera
+       zoom still moves). */
+    var margin=Math.max(0,(dw-W)/2);
+    var dx=clamp(drift,-margin,margin);
     g.drawImage(im,(W-dw)/2+dx,top,dw,dh);
   }else{vectorWorld(k);}
   g.restore();
 }
 
-/* ---------- lighting: rays / fog / washes (ULTRA + BALANCED only) ---------- */
-function lighting(k,t){
+/* ---------- lighting: rays / fog / washes (ULTRA + BALANCED only).
+   v6.1.0: takes a multiplier m (0..1) so the lighting crossfades
+   with the worlds during a blend instead of snapping to the new
+   world's wash at the blend start. ---------- */
+function lighting(k,t,m){
   if(quality==='compat')return;
+  m=(m==null?1:m);if(m<=0)return;
   g.save();
   if(k===0){
-    g.globalAlpha=0.10;g.fillStyle='#ffe9a8';
+    g.globalAlpha=0.10*m;g.fillStyle='#ffe9a8';
     for(var i=0;i<3;i++){var rx=120+i*95+Math.sin(t*0.1+i)*8;
       poly([[rx,0],[rx+48,0],[rx-70,H],[rx-130,H]],'#ffe9a8');}
-    g.globalAlpha=0.07;g.fillStyle='#ffb347';g.fillRect(0,0,W,H);
+    g.globalAlpha=0.07*m;g.fillStyle='#ffb347';g.fillRect(0,0,W,H);
   }else if(k===1){
-    g.globalAlpha=0.10;g.fillStyle='#ffb347';g.fillRect(0,0,W,H);
-    g.globalAlpha=0.10;g.fillStyle='#ffe9a8';
+    g.globalAlpha=0.10*m;g.fillStyle='#ffb347';g.fillRect(0,0,W,H);
+    g.globalAlpha=0.10*m;g.fillStyle='#ffe9a8';
     for(var j=0;j<2;j++){var sx=W*0.70+j*70;
       poly([[sx,0],[sx+40,0],[sx-40,H],[sx-90,H]],'#ffe9a8');}
   }else if(k===2){
-    g.globalAlpha=0.08;g.fillStyle='#7ec3e8';g.fillRect(0,0,W,H*0.6);
-    g.globalAlpha=0.12;g.fillStyle='#fff6cf';
+    g.globalAlpha=0.08*m;g.fillStyle='#7ec3e8';g.fillRect(0,0,W,H*0.6);
+    g.globalAlpha=0.12*m;g.fillStyle='#fff6cf';
     circ(W*0.79,H*0.16,52,'#fff6cf');
   }else if(k===3){
     var gr=g.createLinearGradient(0,H*0.45,0,H*0.78);
-    gr.addColorStop(0,'rgba(220,232,244,0)');gr.addColorStop(0.5,'rgba(220,232,244,0.20)');gr.addColorStop(1,'rgba(220,232,244,0)');
+    gr.addColorStop(0,'rgba(220,232,244,0)');gr.addColorStop(0.5,'rgba(220,232,244,'+(0.20*m).toFixed(3)+')');gr.addColorStop(1,'rgba(220,232,244,0)');
     g.fillStyle=gr;g.fillRect(0,H*0.45,W,H*0.33);
-    g.globalAlpha=0.08;g.fillStyle='#ff9a5c';g.fillRect(0,0,W,H);
+    g.globalAlpha=0.08*m;g.fillStyle='#ff9a5c';g.fillRect(0,0,W,H);
   }else if(k===4){
-    g.globalAlpha=0.10;g.fillStyle='#b06ab0';g.fillRect(0,0,W,H*0.55);
-    g.globalAlpha=0.08;g.fillStyle='#ffd76a';g.fillRect(0,H*0.55,W,H*0.45);
+    g.globalAlpha=0.10*m;g.fillStyle='#b06ab0';g.fillRect(0,0,W,H*0.55);
+    g.globalAlpha=0.08*m;g.fillStyle='#ffd76a';g.fillRect(0,H*0.55,W,H*0.45);
   }else if(k===5){
-    g.globalAlpha=0.10;g.fillStyle='#ffe9a8';
+    g.globalAlpha=0.10*m;g.fillStyle='#ffe9a8';
     poly([[W*0.66,0],[W*0.72,0],[W*0.6,H],[W*0.52,H]],'#ffe9a8');
-    g.globalAlpha=0.09;g.fillStyle='#ffb347';g.fillRect(0,0,W,H);
+    g.globalAlpha=0.09*m;g.fillStyle='#ffb347';g.fillRect(0,0,W,H);
   }else{
-    g.globalAlpha=0.10;g.fillStyle='#ff9a5c';g.fillRect(0,0,W,H);
-    g.globalAlpha=0.08;g.fillStyle='#b06ab0';g.fillRect(0,0,W,H*0.5);
-    g.globalAlpha=0.10;g.fillStyle='#ffe2a4';
+    g.globalAlpha=0.10*m;g.fillStyle='#ff9a5c';g.fillRect(0,0,W,H);
+    g.globalAlpha=0.08*m;g.fillStyle='#b06ab0';g.fillRect(0,0,W,H*0.5);
+    g.globalAlpha=0.10*m;g.fillStyle='#ffe2a4';
     poly([[W*0.60,0],[W*0.66,0],[W*0.54,H],[W*0.46,H]],'#ffe2a4');
   }
+  g.restore();
+}
+
+/* ---------- v6.1.0 horizon haze (depth layer) ----------
+   A soft warm band at the horizon that drifts at HALF the camera pan
+   (parallax: a far layer moves slower than the world), plus faint
+   ground mist. Skipped in COMPAT. During blends it is drawn for
+   both worlds with the same weights as the lighting. It is drawn
+   inside the camera transform, so its own -pan/2 shift is relative
+   to the camera: net movement 0.5x pan. ---------- */
+function haze(k,t,m,pan){
+  if(quality==='compat')return;
+  m=(m==null?1:m);if(m<=0)return;
+  var tc=HAZE_TINT[WORLDS[k].theme]||HAZE_TINT.sand;
+  g.save();
+  var gr=g.createLinearGradient(0,H*0.55,0,H*0.82);
+  gr.addColorStop(0,'rgba('+tc[0]+','+tc[1]+','+tc[2]+',0)');
+  gr.addColorStop(0.5,'rgba('+tc[0]+','+tc[1]+','+tc[2]+','+(0.10*m).toFixed(3)+')');
+  gr.addColorStop(1,'rgba('+tc[0]+','+tc[1]+','+tc[2]+',0)');
+  g.fillStyle=gr;
+  g.fillRect(-(pan||0)*0.5-40,H*0.55,W+80,H*0.27);
   g.restore();
 }
 
@@ -319,6 +421,10 @@ function obstacle(k,x){
 var parts=[];
 function spawnParticle(kind,x,y){
   var p={kind:kind,x:x,y:y,vx:0,vy:0,r:2,life:1,rot:0,vr:0,shape:'dot',color:'#ffe9a8'};
+  /* v6.1.0 particle depth: far particles drift slow and small,
+     near particles fast and large (dust keeps its own behaviour). */
+  var depth=kind==='dust'?1:(rand(parts.length+17)<0.5?0.5:1.4);
+  p.depth=depth;
   if(kind==='sand'){p.vx=(rand(parts.length+1)-0.5)*10;p.vy=6+rand(parts.length+3)*8;p.r=1.5+rand(parts.length+5)*2;p.life=3+rand(parts.length+7)*2;p.color='#e8c878';}
   else if(kind==='lantern'){p.vx=(rand(parts.length+1)-0.5)*5;p.vy=-5-rand(parts.length+3)*7;p.r=1.5+rand(parts.length+5)*2;p.life=3+rand(parts.length+7)*2;p.color='#ffd26e';}
   else if(kind==='page'){p.vx=-8-rand(parts.length+1)*10;p.vy=8+rand(parts.length+3)*8;p.r=3+rand(parts.length+5)*2.5;p.life=4+rand(parts.length+7)*2;p.rot=rand(parts.length+9)*6;p.vr=(rand(parts.length+11)-0.5)*3;p.shape='page';p.color='#fff8e6';}
@@ -327,6 +433,7 @@ function spawnParticle(kind,x,y){
   else if(kind==='ember'){p.vx=(rand(parts.length+1)-0.5)*6;p.vy=-8-rand(parts.length+3)*12;p.r=1.5+rand(parts.length+5)*2;p.life=2+rand(parts.length+7)*2;p.color='#ffc85a';}
   else if(kind==='petal'){p.vx=-10-rand(parts.length+1)*12;p.vy=10+rand(parts.length+3)*10;p.r=3+rand(parts.length+5)*2.5;p.life=3+rand(parts.length+7)*2;p.rot=rand(parts.length+9)*6;p.vr=(rand(parts.length+11)-0.5)*4;p.shape='leaf';p.color='#e87aa8';}
   else{p.vx=(rand(parts.length+1)-0.5)*22;p.vy=-4-rand(parts.length+3)*8;p.r=3+rand(parts.length+5)*3;p.life=0.6+rand(parts.length+7)*0.5;p.color='#d6b47a';}
+  p.vx*=depth;p.vy*=depth;p.r*=(depth===0.5?0.7:(depth===1.4?1.3:1));
   parts.push(p);
 }
 function drawParticles(dt){
@@ -369,33 +476,54 @@ function jumpYAt(heroWorld,k){
 /* ---------- paint ---------- */
 var coinHit={},prevJump=0,prevHeroWorld=0,prevK=-1,arrived=false,paints=0;
 function paint(){
+  if(cineFail==='1')throw new Error('qa-cinefail');
+  if(cineFail==='late'&&paints>=5)throw new Error('qa-cinefail-late');
   paints++;
   var t=ambT(),e=scene==='home'?(reduced?30:elapsed()):0;
   var k=scene==='home'?worldK(e):(scene==='status'?6:(scene==='offline'?0:(scene==='error'?3:(scene==='about'?4:(scene==='sources'?2:5)))));
-  loadWorld(k);if(scene==='home')loadWorld(k+1);
+  loadWorld(k);if(scene==='home'){loadWorld(k+1);loadWorld(k+2);}
   var gy=Math.round(H*GROUND);
   g.clearRect(0,0,W,H);
   g.save();
-  var z=1;
-  if(scene==='home'&&!reduced){z=e<2?(1.10-0.10*smooth(e/2)):(1.0+0.02*smooth((e-26)/4));}
+  /* v6.1.0 SEAMLESS CAMERA: one continuous timeline. camZoom/camPan
+     are pure functions of elapsed time — the old drift depended on
+     the world index k and jumped at every boundary. Both worlds in a
+     blend share the same camera, so the end frame of one world is
+     the visual start of the next. */
+  var z=1,pan=14*Math.sin(t*0.05);
+  if(scene==='home'&&!reduced){z=camZoom(e);pan=camPan(e,t);}
   g.translate(W/2,gy);g.scale(z,z);g.translate(-W/2,-gy);
-  var drift=Math.sin(t*0.05+k)*1;
+  var bf=0,bfrom=-1;
   if(scene==='home'){
-    var f=blendF(e),from=blendFrom(e);
-    if(f>0&&from>=0){drawWorld(from,1-f,drift);drawWorld(k,f,drift);}
-    else drawWorld(k,1,drift);
+    bf=blendF(e);bfrom=blendFrom(e);
+    if(bf>0&&bfrom>=0){drawWorld(bfrom,1-bf,pan);drawWorld(k,bf,pan);}
+    else drawWorld(k,1,pan);
+    if(bf>0&&bfrom>=0){haze(bfrom,t,1-bf,pan);haze(k,t,bf,pan);}else haze(k,t,1,pan);
   }else{
-    drawWorld(k,1,drift);
+    drawWorld(k,1,pan);
     if(scene==='offline'){R(0,0,W,H,'rgba(8,18,48,0.55)');
       for(var si=0;si<80;si++){R(rand(si+1)*W,rand(si+200)*H*0.5,si%8===0?2:1,si%8===0?2:1,si%5===0?'#f8d993':'#9fb8d2');}
       circ(W*0.79,H*0.18,26,'#e5d6ac');}
     else if(scene==='error'){R(0,0,W,H,'rgba(90,30,40,0.30)');}
     else if(scene==='sources'){R(0,0,W,H,'rgba(40,26,60,0.28)');}
   }
+  lastCam={zoom:z,pan:pan,world:k,blend:bf,from:bfrom};
   var wx=scene==='home'?dist(e):0;
   if(scene==='home'){
     var i,x;
-    for(i=0;i<OBSTACLES[k].length;i++){x=OBSTACLES[k][i]-wx;if(x>-60&&x<W+60)obstacle(k,x);}
+    /* v6.1.0: obstacles crossfade with the worlds during a blend —
+       the outgoing world's obstacles fade out while the incoming
+       world's fade in, so no obstacle pops in or out at a boundary. */
+    if(bf>0&&bfrom>=0){
+      g.save();g.globalAlpha=1-bf;
+      for(i=0;i<OBSTACLES[bfrom].length;i++){x=OBSTACLES[bfrom][i]-wx;if(x>-60&&x<W+60)obstacle(bfrom,x);}
+      g.restore();
+      g.save();g.globalAlpha=bf;
+      for(i=0;i<OBSTACLES[k].length;i++){x=OBSTACLES[k][i]-wx;if(x>-60&&x<W+60)obstacle(k,x);}
+      g.restore();
+    }else{
+      for(i=0;i<OBSTACLES[k].length;i++){x=OBSTACLES[k][i]-wx;if(x>-60&&x<W+60)obstacle(k,x);}
+    }
     for(i=0;i<COINS.length;i++){x=COINS[i].x-wx;if(x>-20&&x<W+20&&!coinHit[i])coin(x,gy-34-(COINS[i].up?48:0),t*3+i);}
     var hx=heroScreenX(e),heroWorld=wx+hx;
     var jy=jumpYAt(heroWorld,k);
@@ -415,7 +543,10 @@ function paint(){
     spriteHero(sx,gy,scene==='status'?'celebrate':'idle',0,t,0);
     if(parts.length<10)spawnParticle(WORLDS[k].particle,rand(parts.length+13)*W,rand(parts.length+41)*H*0.6);
   }
-  lighting(k,t);
+  /* v6.1.0: lighting crossfades with the worlds — the outgoing
+     world's wash fades out while the incoming world's fades in. */
+  if(scene==='home'&&bf>0&&bfrom>=0){lighting(bfrom,t,1-bf);lighting(k,t,bf);}
+  else lighting(k,t,1);
   g.restore();
   drawParticles(0.016);
 }
@@ -498,17 +629,26 @@ function syncHome(e){
   }
 }
 
-function init(){var p=window.GODA_PAGE||'home';scene=(p==='home'||pages[p])?p:'404';coinHit={};prevJump=0;prevHeroWorld=0;prevK=-1;arrived=false;render();if(reduced&&scene==='home'){var fs=$('final-status');if(fs){fs.className+=' show';var fd=$('final-device');if(fd)fd.textContent=device().text;}$('intro').className='intro done';$('chaptername').textContent=WORLDS[6].name;$('chapterdesc').textContent=WORLDS[6].desc;$('journey').style.width='100%';}paint()}
-function fit(){var w=$('world').clientWidth,h=$('world').clientHeight;portrait=w/h<1.15;W=portrait?Math.max(405,Math.round(540*w/h)):960;H=540;c.width=W;c.height=H;g.imageSmoothingEnabled=true;paint()}
+function init(){var p=window.GODA_PAGE||'home';scene=(p==='home'||pages[p])?p:'404';coinHit={};prevJump=0;prevHeroWorld=0;prevK=-1;arrived=false;render();if(reduced&&scene==='home'){var fs=$('final-status');if(fs){fs.className+=' show';var fd=$('final-device');if(fd)fd.textContent=device().text;}$('intro').className='intro done';$('chaptername').textContent=WORLDS[6].name;$('chapterdesc').textContent=WORLDS[6].desc;$('journey').style.width='100%';}if(noCine){disableCinematic('nocine');return;}if(!g){disableCinematic('no-context');return;}paint()}
+function fit(){var w=$('world').clientWidth,h=$('world').clientHeight;portrait=w/h<1.15;W=portrait?Math.max(405,Math.round(540*w/h)):960;H=540;c.width=W;c.height=H;if(g)g.imageSmoothingEnabled=true;if(!cineOff)paint()}
 var paintFlip=false;
 function tick(now){
-  if(!reduced){
-    if(scene==='home')syncHome(elapsed());
-    /* v5.2.0 FUNCTION FIRST: in COMPAT (the PS4 lightweight mode)
-       paint every other frame (~30fps) and count only painted
-       frames, so the quality engine measures real paint throughput,
-       not the rAF rate. */
-    if(quality!=='compat'||(paintFlip=!paintFlip)){fpsTick(now);paint();}
+  if(cineOff)return;
+  try{
+    if(!reduced){
+      if(scene==='home')syncHome(elapsed());
+      /* v5.2.0 FUNCTION FIRST: in COMPAT (the PS4 lightweight mode)
+         paint every other frame (~30fps) and count only painted
+         frames, so the quality engine measures real paint throughput,
+         not the rAF rate. */
+      if(quality!=='compat'||(paintFlip=!paintFlip)){fpsTick(now);paint();}
+    }
+  }catch(err){
+    /* v6.1.0: a failing cinematic must never kill the page — after
+       3 paint errors the engine disables itself (static fallback)
+       and the UI keeps working. */
+    cineErr++;
+    if(cineErr>=3){disableCinematic('paint:'+(err&&err.message||err));return;}
   }
   requestAnimationFrame(tick);
 }
@@ -516,8 +656,11 @@ $('audio-volume-toggle').onclick=function(){$('audio-controls').className=$('aud
 window.addEventListener('resize',fit);
 window.addEventListener('online',render);
 window.addEventListener('offline',render);
-init();fit();
-if(!reduced)requestAnimationFrame(tick);
+/* v6.1.0: init/fit run inside try/catch so a cinematic failure
+   never stops the rest of the script (SW registration, status
+   sound) — render() (the UI) already ran inside init(). */
+try{init();fit();}catch(err){disableCinematic('init:'+(err&&err.message||err))}
+if(!reduced&&!cineOff)requestAnimationFrame(tick);
 
 /* ---------- offline storage report (real service-worker state) ---------- */
 var cacheEl=document.getElementById('offline-state'),audioCacheEl=document.getElementById('offline-audio');
@@ -546,5 +689,18 @@ if(scene==='status'){
      autoplay itself may still wait for the first gesture. */
   setTimeout(function(){var fa=$('func-audio');if(!fa)return;try{fa.textContent=(document.getElementById('goda-music')&&window.GodaAudio)?'جاهز':'غير مفعّل في هذا المتصفح';}catch(e){fa.textContent='تعذّر التحقق من الصوت';}},1500);
 }
-window.GodaWorld={scene:scene,elapsed:elapsed,world:function(){return worldK(elapsed())},quality:function(){return quality},images:imgs,hero:HERO,paints:function(){return paints},host:function(){return host()}};
+/* v6.1.0 QA probes: camera() returns the live seamless-camera
+   state (zoom/pan/world/blend) for continuity assertions;
+   frameStats() samples the canvas pixels (mean brightness, spread,
+   black fraction) to prove no black frame during a transition. */
+function frameStats(){
+  try{
+    if(!g)return {error:'no-context'};
+    var d=g.getImageData(0,0,W,H).data,n=d.length/4,sum=0,sum2=0,black=0;
+    for(var i=0;i<d.length;i+=4){var m=(d[i]+d[i+1]+d[i+2])/3;sum+=m;sum2+=m*m;if(d[i]<8&&d[i+1]<8&&d[i+2]<8)black++;}
+    var mean=sum/n,sd=Math.sqrt(Math.max(0,sum2/n-mean*mean));
+    return {mean:Math.round(mean*10)/10,sd:Math.round(sd*10)/10,black:Math.round(black/n*1000)/10};
+  }catch(e){return {error:String(e&&e.message||e)}}
+}
+window.GodaWorld={scene:scene,elapsed:elapsed,world:function(){return worldK(elapsed())},quality:function(){return quality},images:imgs,hero:HERO,paints:function(){return paints},host:function(){return host()},camera:function(){return lastCam},cineDisabled:function(){return cineOff},cineError:function(){return cineErrorReason},disableCinematic:disableCinematic,frameStats:frameStats};
 })();
